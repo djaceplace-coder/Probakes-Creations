@@ -1,0 +1,6 @@
+{
+  "name": "Probakes Creations",
+  "description": "An interactive, premium cake builder experience with cinematic transitions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
