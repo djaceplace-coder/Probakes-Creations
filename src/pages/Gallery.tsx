@@ -1,22 +1,16 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { X } from 'lucide-react';
-
-const CAKES = [
-  { id: 1, type: 'Wedding', img: 'https://images.unsplash.com/photo-1535254973040-607b474cb50d?q=80&w=800', tiers: 3, frosting: 'Vanilla Buttercream', hours: 14 },
-  { id: 2, type: 'Birthday', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=800', tiers: 1, frosting: 'Berry Compote', hours: 4 },
-  { id: 3, type: 'Corporate', img: 'https://images.unsplash.com/photo-1557925923-33b2512ea2aa?q=80&w=800', tiers: 2, frosting: 'Dark Chocolate Ganache', hours: 8 },
-  { id: 4, type: 'Wedding', img: 'https://images.unsplash.com/photo-1603532648955-039310d9ed75?q=80&w=800', tiers: 4, frosting: 'Fondant & Gold Leaf', hours: 24 },
-  { id: 5, type: 'Baby Shower', img: 'https://images.unsplash.com/photo-1562777717-b6aff343b236?q=80&w=800', tiers: 2, frosting: 'Pastel Swirl', hours: 6 },
-  { id: 6, type: 'Birthday', img: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?q=80&w=800', tiers: 1, frosting: 'Confetti Buttercream', hours: 5 },
-];
+import { X, Sparkles } from 'lucide-react';
+import { CAKES } from '../data/cakes';
 
 const FILTERS = ['All', 'Wedding', 'Birthday', 'Corporate', 'Baby Shower'];
 
 export default function Gallery() {
   const [filter, setFilter] = useState('All');
   const [selectedCake, setSelectedCake] = useState<typeof CAKES[0] | null>(null);
+  const navigate = useNavigate();
 
   const filteredCakes = filter === 'All' ? CAKES : CAKES.filter(c => c.type === filter);
 
@@ -127,14 +121,28 @@ export default function Gallery() {
                 </div>
               </div>
 
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => handleOrder(selectedCake)}
-                className="w-full py-5 px-8 bg-berry text-blush rounded-2xl font-display text-2xl"
-              >
-                I Want This
-              </motion.button>
+              <div className="flex flex-col gap-4">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    navigate('/builder', { state: { baseCake: selectedCake } });
+                  }}
+                  className="w-full py-4 px-8 bg-berry text-blush rounded-2xl font-display text-xl md:text-2xl flex items-center justify-center gap-3"
+                >
+                  <Sparkles size={24} />
+                  Customize & Order
+                </motion.button>
+                
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleOrder(selectedCake)}
+                  className="w-full py-4 px-8 bg-transparent text-berry border border-berry/20 rounded-2xl font-display text-xl md:text-2xl hover:bg-berry/5 transition-colors"
+                >
+                  Order Exact Replica
+                </motion.button>
+              </div>
             </div>
           </motion.div>
         </div>

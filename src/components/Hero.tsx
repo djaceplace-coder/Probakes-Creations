@@ -1,11 +1,45 @@
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
-import { useRef, useMemo, useState, useEffect } from 'react';
+import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, PerspectiveCamera, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 
 const WEDGES_COUNT = 8;
 const PI2 = Math.PI * 2;
+
+// Generate a procedural noise texture for buttercream bump mapping
+function useFrostingTexture() {
+  return useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    
+    // Generate soft cellular-like noise for fondant/buttercream texture
+    const imgData = ctx.createImageData(512, 512);
+    for (let i = 0; i < imgData.data.length; i += 4) {
+      // Blend multiple frequencies of noise roughly
+      const val = (Math.random() * 0.4 + Math.random() * 0.6) * 255;
+      imgData.data[i] = val;
+      imgData.data[i+1] = val;
+      imgData.data[i+2] = val;
+      imgData.data[i+3] = 255;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(2, 2);
+    // Slight blur on texture to avoid harsh pixelation
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.needsUpdate = true;
+    
+    return texture;
+  }, []);
+}
 
 function SolidWedge({ 
   radius, 
@@ -21,6 +55,7 @@ function SolidWedge({
   scrollProgress: any;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const bumpTexture = useFrostingTexture();
   
   const thetaLength = PI2 / WEDGES_COUNT;
   const thetaStart = index * thetaLength;
@@ -34,26 +69,62 @@ function SolidWedge({
     return new THREE.ExtrudeGeometry(shape, {
       depth: height,
       bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.04,
-      bevelSegments: 4,
-      curveSegments: 32,
+      bevelThickness: 0.05,
+      bevelSize: 0.05,
+      bevelSegments: 8, // higher segments for smoother fondant edge
+      curveSegments: 64, // higher resolution
     });
   }, [radius, height, thetaStart, thetaLength]);
 
-  const pearls = useMemo(() => {
+  const decorations = useMemo(() => {
     const items = [];
-    const count = Math.floor(radius * 2); 
-    for (let i = 1; i < count; i++) {
-      const angle = thetaStart + (i / count) * thetaLength;
+    
+    // Top border piping (classic pearl border)
+    const topCount = Math.floor(radius * 7); 
+    for (let i = 0; i <= topCount; i++) {
+      const angle = thetaStart + (i / topCount) * thetaLength;
+      const isEdge = i === 0 || i === topCount;
       items.push({
-        x: Math.cos(angle) * (radius - 0.15),
-        y: Math.sin(angle) * (radius - 0.15),
-        z: height
+        x: Math.cos(angle) * (radius - 0.12),
+        y: Math.sin(angle) * (radius - 0.12),
+        z: height,
+        radius: isEdge ? 0.08 : 0.12, // Taper at the wedge splits
+        isGold: index % 2 === 0, // Alternate wedges have gold borders
+        color: index % 2 === 0 ? '#FFD700' : color,
+        scaleZ: 0.9
       });
     }
+
+    // Bottom border (larger dollops)
+    const bottomCount = Math.floor(radius * 6); 
+    for (let i = 0; i <= bottomCount; i++) {
+      const angle = thetaStart + (i / bottomCount) * thetaLength;
+      items.push({
+        x: Math.cos(angle) * (radius - 0.02),
+        y: Math.sin(angle) * (radius - 0.02),
+        z: 0.08,
+        radius: 0.15,
+        isGold: false,
+        color: color,
+        scaleZ: 0.7 // flatten them slightly against the board
+      });
+    }
+    
+    // Gold Foil / Floral abstract accents on the sides
+    if (index % 3 === 0) {
+      items.push({
+        x: Math.cos(thetaStart + thetaLength * 0.5) * (radius + 0.03),
+        y: Math.sin(thetaStart + thetaLength * 0.5) * (radius + 0.03),
+        z: height * 0.6,
+        radius: 0.2,
+        isGold: true,
+        color: '#FFD700',
+        scaleZ: 1.5 // stretched vertically
+      });
+    }
+
     return items;
-  }, [radius, height, thetaStart, thetaLength]);
+  }, [radius, height, thetaStart, thetaLength, color, index]);
 
   const midAngle = thetaStart + thetaLength / 2;
   const dirX = Math.cos(midAngle);
@@ -85,25 +156,46 @@ function SolidWedge({
   
   return (
     <group ref={groupRef}>
-      <mesh geometry={geometry}>
+      {/* Main Wedge Body */}
+      <mesh geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial 
           color={color} 
-          roughness={0.25} 
-          metalness={0.05}
-          clearcoat={0.6}
-          clearcoatRoughness={0.2}
+          roughness={0.8} 
+          metalness={0.0}
+          clearcoat={0.15}
+          clearcoatRoughness={0.3}
+          bumpMap={bumpTexture || undefined}
+          bumpScale={0.003} // Subtle fondant/buttercream texture
         />
       </mesh>
-      {pearls.map((p, i) => (
-        <mesh key={i} position={[p.x, p.y, p.z]}>
-          <sphereGeometry args={[0.12, 16, 16]} />
-          <meshPhysicalMaterial 
-            color="#FFD700" 
-            roughness={0.2} 
-            metalness={0.9} 
-            clearcoat={1} 
-            clearcoatRoughness={0.1}
-          />
+      
+      {/* Decorations (Piping, Pearls, Foil) */}
+      {decorations.map((dec, i) => (
+        <mesh 
+          key={i} 
+          position={[dec.x, dec.y, dec.z]} 
+          scale={[1, 1, dec.scaleZ]}
+          castShadow
+          receiveShadow
+        >
+          <sphereGeometry args={[dec.radius, 24, 24]} />
+          {dec.isGold ? (
+            <meshPhysicalMaterial 
+              color="#FFD700" 
+              roughness={0.15} 
+              metalness={1} 
+              clearcoat={1} 
+              clearcoatRoughness={0.1}
+            />
+          ) : (
+            <meshPhysicalMaterial 
+              color={dec.color} 
+              roughness={0.7} 
+              metalness={0.0}
+              bumpMap={bumpTexture || undefined}
+              bumpScale={0.005}
+            />
+          )}
         </mesh>
       ))}
     </group>
@@ -137,9 +229,6 @@ function TierGroup({
     // Gentle scale up
     const scale = 0.5 + 0.5 * localP;
     ref.current.scale.setScalar(scale);
-    
-    // Fade in roughly simulated by shrinking down from big if we wanted, 
-    // but position drop is cinematic enough.
   });
   
   return <group ref={ref}>{children}</group>;
@@ -150,9 +239,9 @@ function CakeTiers({ scrollProgress }: { scrollProgress: any }) {
   const loadProgress = useRef(0);
   
   const tiers = [
-    { radius: 2.6, height: 1.4, color: '#FFD1C1' }, 
-    { radius: 1.9, height: 1.1, color: '#FFFFFF' }, 
-    { radius: 1.2, height: 0.9, color: '#C01A4F' }, 
+    { radius: 2.6, height: 1.4, color: '#FFD1C1' }, // Blush Pink base
+    { radius: 1.9, height: 1.2, color: '#FFFFFF' }, // Vanilla White mid
+    { radius: 1.2, height: 1.0, color: '#C01A4F' }, // Deep Berry top
   ];
   
   useFrame(({ clock }, delta) => {
@@ -223,18 +312,46 @@ export default function Hero() {
       <div className="sticky top-0 left-0 w-full h-screen overflow-hidden">
         {/* 3D Canvas */}
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <Canvas gl={{ antialias: true, alpha: true }}>
-            <PerspectiveCamera makeDefault position={[0, 2, 10]} fov={45} />
-            <ambientLight intensity={0.5} />
-            <spotLight position={[10, 15, 10]} angle={0.3} penumbra={1} intensity={1} castShadow />
-            <pointLight position={[-10, -10, -10]} intensity={0.5} />
+          <Canvas gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows>
+            <PerspectiveCamera makeDefault position={[0, 2, 11]} fov={45} />
             
-            <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5}>
+            {/* Warmer, more cinematic lighting setup */}
+            <ambientLight intensity={0.4} />
+            <spotLight 
+              position={[8, 15, 8]} 
+              angle={0.4} 
+              penumbra={1} 
+              intensity={1.5} 
+              castShadow 
+              shadow-mapSize={[1024, 1024]}
+              color="#FFFAF0"
+            />
+            <spotLight 
+              position={[-8, 10, -8]} 
+              angle={0.6} 
+              penumbra={1} 
+              intensity={0.8} 
+              color="#FFE4E1"
+            />
+            <pointLight position={[0, -2, 5]} intensity={0.3} color="#FFFFFF" />
+            
+            <Float speed={2} rotationIntensity={0.15} floatIntensity={0.3}>
               <CakeTiers scrollProgress={smoothProgress} />
             </Float>
             
-            <Environment preset="city" />
-            <ContactShadows position={[0, -2, 0]} opacity={0.4} scale={20} blur={2} far={4.5} />
+            {/* Soft bakery/studio environment reflections */}
+            <Environment preset="studio" />
+            
+            {/* Extremely soft, realistic shadow plane under the cake */}
+            <ContactShadows 
+              position={[0, -1.6, 0]} 
+              opacity={0.6} 
+              scale={25} 
+              blur={2.5} 
+              far={5} 
+              resolution={512}
+              color="#4A152B" // tinted shadow for the berry theme
+            />
           </Canvas>
         </div>
 
@@ -276,4 +393,5 @@ export default function Hero() {
     </section>
   );
 }
+
 

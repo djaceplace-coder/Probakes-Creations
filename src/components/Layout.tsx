@@ -42,12 +42,23 @@ export default function Layout() {
       
       {/* Navigation Header */}
       <header className="fixed top-0 left-0 w-full z-40 px-6 py-6 mix-blend-difference text-buttercream">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
+        <div className="max-w-7xl mx-auto flex justify-between items-center relative">
           <Link to="/" className="font-display text-2xl tracking-tight hover:opacity-70 transition-opacity">
             Probakes
           </Link>
+
+          {location.pathname !== '/' && (
+            <Link 
+              to="/" 
+              className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-xs md:text-sm tracking-[0.3em] uppercase hover:opacity-70 transition-opacity"
+            >
+              <span className="text-lg leading-none">&larr;</span> Back to Home
+            </Link>
+          )}
+
           <nav className="hidden md:flex gap-8 text-sm tracking-widest uppercase">
             <Link to="/gallery" className="hover:opacity-70 transition-opacity">Gallery</Link>
+            <Link to="/treats" className="hover:opacity-70 transition-opacity">Treats</Link>
             <Link to="/builder" className="hover:opacity-70 transition-opacity">Builder</Link>
             <Link to="/flavors" className="hover:opacity-70 transition-opacity">Flavors</Link>
             <Link to="/delivery" className="hover:opacity-70 transition-opacity">Delivery</Link>

@@ -5,6 +5,7 @@ import Gallery from './pages/Gallery';
 import Builder from './pages/Builder';
 import Flavors from './pages/Flavors';
 import Delivery from './pages/Delivery';
+import Treats from './pages/Treats';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="gallery" element={<Gallery />} />
+          <Route path="treats" element={<Treats />} />
           <Route path="builder" element={<Builder />} />
           <Route path="flavors" element={<Flavors />} />
           <Route path="delivery" element={<Delivery />} />

@@ -22,6 +22,7 @@ export default function Footer() {
               <span className="font-display text-2xl tracking-normal normal-case italic opacity-90">Junestudio</span>
             </div>
             <div className="flex gap-6 md:flex-1 justify-center md:justify-end">
+              <a href="mailto:info@probakescreations.com.ng" className="hover:text-white transition-colors">info@probakescreations.com.ng</a>
               <a href="#" className="hover:text-white transition-colors">Instagram</a>
               <a 
                 href={`https://wa.me/2348034130714?text=${encodeURIComponent("Hi Probakes, I'm reaching out directly from your website to order a cake.")}`}

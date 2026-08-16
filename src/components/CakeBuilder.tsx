@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { Check } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useLocation } from 'react-router-dom';
 
 type Flavor = {
   id: string;
@@ -26,7 +27,10 @@ const DETAILS = [
 ];
 
 export default function CakeBuilder() {
-  const [tiers, setTiers] = useState<number>(2);
+  const location = useLocation();
+  const baseCake = location.state?.baseCake;
+
+  const [tiers, setTiers] = useState<number>(baseCake?.tiers || 2);
   const [flavorConfigs, setFlavorConfigs] = useState<Flavor[]>([
     FLAVORS[1],
     FLAVORS[0],
@@ -84,7 +88,8 @@ export default function CakeBuilder() {
 - Size: ${tiers} Tier${tiers > 1 ? 's' : ''}
 - Flavor: ${orderDetails}
 - Colors: As per flavors selected
-- Extras: ${detailsString}. 
+- Extras: ${detailsString}.
+${baseCake ? `- Base Inspiration: Gallery Cake #${baseCake.id} (${baseCake.type})` : ''} 
 Can we confirm this order for an upcoming date?`);
     const whatsappUrl = `https://wa.me/2348034130714?text=${message}`;
 
@@ -94,11 +99,31 @@ Can we confirm this order for an upcoming date?`);
   };
 
   return (
-    <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+    <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-start">
       
       {/* Visual Cake Representation */}
-      <div className="w-full lg:w-1/2 flex items-end justify-center h-[500px] relative">
-        <div className="absolute bottom-0 w-64 h-4 bg-black/10 rounded-full blur-sm" />
+      <div className="w-full lg:w-1/2 flex flex-col gap-8">
+        
+        {baseCake && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full bg-buttercream rounded-3xl p-6 flex gap-6 items-center shadow-lg border border-berry/10"
+          >
+            <div 
+              className="w-24 h-24 rounded-2xl bg-cover bg-center shadow-md flex-shrink-0"
+              style={{ backgroundImage: `url(${baseCake.img})` }}
+            />
+            <div>
+              <p className="text-xs font-display tracking-widest uppercase text-berry/60 mb-1">Base Inspiration</p>
+              <p className="text-xl font-display text-berry">Masterpiece #{baseCake.id}</p>
+              <p className="text-sm font-body text-berry/80">{baseCake.type} Collection</p>
+            </div>
+          </motion.div>
+        )}
+
+        <div className="flex items-end justify-center h-[500px] relative">
+          <div className="absolute bottom-0 w-64 h-4 bg-black/10 rounded-full blur-sm" />
         <div className="absolute bottom-2 w-80 h-3 bg-white/40 rounded-full border border-black/5" />
         
         <div className="relative flex flex-col items-center justify-end pb-4 w-full h-full z-10">
@@ -167,6 +192,7 @@ Can we confirm this order for an upcoming date?`);
               );
             })}
           </AnimatePresence>
+        </div>
         </div>
       </div>
 

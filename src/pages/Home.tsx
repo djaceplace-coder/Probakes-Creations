@@ -1,8 +1,69 @@
 import Hero from '../components/Hero';
-import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Star } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Clock, Star, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { CAKES } from '../data/cakes';
+
+function GalleryShuffle() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % CAKES.length);
+    }, 4000); // Shuffle every 4 seconds
+    return () => clearInterval(timer);
+  }, []);
+
+  const currentCake = CAKES[currentIndex];
+
+  return (
+    <div className="group relative overflow-hidden rounded-3xl aspect-square md:aspect-[4/3] bg-berry flex flex-col items-center justify-center p-8">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentCake.id}
+          initial={{ opacity: 0, scale: 1.1 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.5, ease: "easeInOut" }}
+          className="absolute inset-0 bg-cover bg-center origin-center"
+          style={{ backgroundImage: `url(${currentCake.img})` }}
+        />
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-gradient-to-t from-berry/90 via-berry/30 to-transparent" />
+      
+      <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-end text-buttercream z-10">
+        <h3 className="text-3xl md:text-5xl font-display mb-4">The Gallery</h3>
+        <p className="text-lg opacity-80 mb-8 max-w-sm">
+          Dynamic inspiration. Customize this exact {currentCake.type} cake or explore the full portfolio.
+        </p>
+        
+        <div className="flex flex-col sm:flex-row gap-4">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/builder', { state: { baseCake: currentCake } });
+            }}
+            className="px-6 py-3 bg-buttercream text-berry rounded-full font-display text-lg flex items-center justify-center gap-2"
+          >
+            <Sparkles size={18} />
+            Customize & Order
+          </motion.button>
+          
+          <Link 
+            to="/gallery" 
+            className="px-6 py-3 bg-transparent border border-buttercream text-buttercream rounded-full font-display text-lg flex items-center justify-center hover:bg-buttercream/10 transition-colors"
+          >
+            View All
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Subcomponents for the Landing Page sections
 function SameDayPromise() {
@@ -135,18 +196,21 @@ export default function Home() {
               image="https://images.unsplash.com/photo-1621303837174-89787a7d4729?q=80&w=1600"
             />
           </div>
-          <SectionLink 
-            to="/gallery" 
-            title="The Gallery" 
-            description="Explore our recent works of art."
-            image="https://images.unsplash.com/photo-1535141192574-5d4897c12636?q=80&w=800"
-          />
+          <GalleryShuffle />
           <SectionLink 
             to="/flavors" 
             title="Flavors & Fillings" 
             description="Discover what makes the inside just as special as the outside."
             image="https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?q=80&w=800"
           />
+          <div className="md:col-span-2">
+            <SectionLink 
+              to="/treats" 
+              title="Everyday Treats" 
+              description="Freshly baked goodness, from Fluffy Jam Donuts to Meat Pies."
+              image="https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg"
+            />
+          </div>
           <div className="md:col-span-2">
             <SectionLink 
               to="/delivery" 
