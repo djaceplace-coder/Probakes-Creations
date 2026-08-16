@@ -41,27 +41,46 @@ export default function Layout() {
       <Cursor />
       
       {/* Navigation Header */}
-      <header className="fixed top-0 left-0 w-full z-40 px-6 py-6 mix-blend-difference text-buttercream">
-        <div className="max-w-7xl mx-auto flex justify-between items-center relative">
-          <Link to="/" className="font-display text-2xl tracking-tight hover:opacity-70 transition-opacity">
-            Probakes
+      <header className="fixed top-0 left-0 w-full z-40 px-4 md:px-8 py-4 md:py-6 pointer-events-none">
+        <div className="max-w-7xl mx-auto flex justify-between items-center w-full pointer-events-auto">
+          
+          {/* Mobile Back Button (Left side, only on mobile when not on home) */}
+          <div className="flex md:hidden flex-1 justify-start">
+            {location.pathname !== '/' && (
+              <Link 
+                to="/" 
+                className="flex items-center gap-1 text-[10px] tracking-widest uppercase hover:opacity-70 text-berry bg-berry/10 border border-berry/20 px-3 py-2 rounded-full transition-all"
+              >
+                <span className="text-sm leading-none">&larr;</span> Back
+              </Link>
+            )}
+          </div>
+
+          {/* Logo (Centered on mobile, Left on desktop) */}
+          <Link to="/" className="flex items-center justify-center font-display text-2xl md:text-3xl tracking-tight text-berry hover:opacity-70 transition-opacity flex-shrink-0">
+            PROBAKES
           </Link>
 
-          {location.pathname !== '/' && (
-            <Link 
-              to="/" 
-              className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-xs md:text-sm tracking-[0.3em] uppercase hover:opacity-70 transition-opacity"
-            >
-              <span className="text-lg leading-none">&larr;</span> Back to Home
-            </Link>
-          )}
+          {/* Mobile Right Spacer (to keep logo perfectly centered on mobile if back button is present) */}
+          <div className="flex md:hidden flex-1 justify-end"></div>
 
-          <nav className="hidden md:flex gap-8 text-sm tracking-widest uppercase">
+          {/* Desktop Nav (Right side) */}
+          <nav className="hidden md:flex flex-1 justify-end items-center gap-8 text-sm tracking-widest uppercase text-berry">
             <Link to="/gallery" className="hover:opacity-70 transition-opacity">Gallery</Link>
             <Link to="/treats" className="hover:opacity-70 transition-opacity">Treats</Link>
             <Link to="/builder" className="hover:opacity-70 transition-opacity">Builder</Link>
             <Link to="/flavors" className="hover:opacity-70 transition-opacity">Flavors</Link>
             <Link to="/delivery" className="hover:opacity-70 transition-opacity">Delivery</Link>
+            
+            {/* Desktop Back to Home */}
+            {location.pathname !== '/' && (
+              <Link 
+                to="/" 
+                className="flex items-center gap-2 text-xs tracking-[0.2em] uppercase hover:bg-berry hover:text-buttercream transition-colors border border-berry px-5 py-2.5 rounded-full ml-4"
+              >
+                Home <span className="text-lg leading-none">&rarr;</span>
+              </Link>
+            )}
           </nav>
         </div>
       </header>

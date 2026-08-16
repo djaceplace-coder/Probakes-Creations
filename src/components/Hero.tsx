@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, PerspectiveCamera, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -11,13 +11,13 @@ const PI2 = Math.PI * 2;
 function useFrostingTexture() {
   return useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 128; // Reduced for performance
+    canvas.height = 128;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     
     // Generate soft cellular-like noise for fondant/buttercream texture
-    const imgData = ctx.createImageData(512, 512);
+    const imgData = ctx.createImageData(128, 128);
     for (let i = 0; i < imgData.data.length; i += 4) {
       // Blend multiple frequencies of noise roughly
       const val = (Math.random() * 0.4 + Math.random() * 0.6) * 255;
@@ -31,8 +31,7 @@ function useFrostingTexture() {
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(2, 2);
-    // Slight blur on texture to avoid harsh pixelation
+    texture.repeat.set(4, 4); // Increased repeat to match smaller base
     texture.magFilter = THREE.LinearFilter;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.needsUpdate = true;
@@ -71,8 +70,8 @@ function SolidWedge({
       bevelEnabled: true,
       bevelThickness: 0.05,
       bevelSize: 0.05,
-      bevelSegments: 8, // higher segments for smoother fondant edge
-      curveSegments: 64, // higher resolution
+      bevelSegments: 3, // Optimized from 8
+      curveSegments: 24, // Optimized from 64
     });
   }, [radius, height, thetaStart, thetaLength]);
 
@@ -80,7 +79,7 @@ function SolidWedge({
     const items = [];
     
     // Top border piping (classic pearl border)
-    const topCount = Math.floor(radius * 7); 
+    const topCount = Math.floor(radius * 4); // Optimized from 7
     for (let i = 0; i <= topCount; i++) {
       const angle = thetaStart + (i / topCount) * thetaLength;
       const isEdge = i === 0 || i === topCount;
@@ -96,7 +95,7 @@ function SolidWedge({
     }
 
     // Bottom border (larger dollops)
-    const bottomCount = Math.floor(radius * 6); 
+    const bottomCount = Math.floor(radius * 3); // Optimized from 6
     for (let i = 0; i <= bottomCount; i++) {
       const angle = thetaStart + (i / bottomCount) * thetaLength;
       items.push({
@@ -178,7 +177,7 @@ function SolidWedge({
           castShadow
           receiveShadow
         >
-          <sphereGeometry args={[dec.radius, 24, 24]} />
+          <sphereGeometry args={[dec.radius, 12, 12]} />
           {dec.isGold ? (
             <meshPhysicalMaterial 
               color="#FFD700" 
@@ -312,20 +311,25 @@ export default function Hero() {
       <div className="sticky top-0 left-0 w-full h-screen overflow-hidden">
         {/* 3D Canvas */}
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <Canvas gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows>
-            <PerspectiveCamera makeDefault position={[0, 2, 11]} fov={45} />
-            
-            {/* Warmer, more cinematic lighting setup */}
-            <ambientLight intensity={0.4} />
-            <spotLight 
-              position={[8, 15, 8]} 
-              angle={0.4} 
-              penumbra={1} 
-              intensity={1.5} 
-              castShadow 
-              shadow-mapSize={[1024, 1024]}
-              color="#FFFAF0"
-            />
+          <Canvas 
+            gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }} 
+            dpr={[1, 1.5]} // Limit pixel ratio to save fill rate on mobile retina
+            shadows
+          >
+            <Suspense fallback={null}>
+              <PerspectiveCamera makeDefault position={[0, 2, 11]} fov={45} />
+              
+              {/* Warmer, more cinematic lighting setup */}
+              <ambientLight intensity={0.4} />
+              <spotLight 
+                position={[8, 15, 8]} 
+                angle={0.4} 
+                penumbra={1} 
+                intensity={1.5} 
+                castShadow 
+                shadow-mapSize={[512, 512]} // Optimized from 1024
+                color="#FFFAF0"
+              />
             <spotLight 
               position={[-8, 10, -8]} 
               angle={0.6} 
@@ -349,9 +353,11 @@ export default function Hero() {
               scale={25} 
               blur={2.5} 
               far={5} 
-              resolution={512}
+              resolution={256} // Optimized from 512
+              frames={1} // Bake the shadow for performance
               color="#4A152B" // tinted shadow for the berry theme
             />
+            </Suspense>
           </Canvas>
         </div>
 
