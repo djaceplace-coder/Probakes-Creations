@@ -1,42 +1,154 @@
 @import "tailwindcss";
 
 @theme {
-  --color-blush: #F6DCD4;
-  --color-buttercream: #FFF8F0;
-  --color-berry: #8E2C4B;
+  --color-royal: #8A00C2;
+  --color-royal-dark: #680094;
+  --color-royal-deep: #35094A;
+  --color-frosting: #FF55F0;
+  --color-frosting-deep: #C714B8;
+  --color-orchid: #F8F0FF;
+  --color-blush-pop: #FFF0FC;
+  --color-plum-border: #E8D5F7;
+  --color-ink: #2A0C3B;
+  --color-ink-muted: #6C4D7E;
 
-  --font-display: "Fraunces", serif;
-  --font-body: "Quicksand", sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
-@layer utilities {
-  .bg-noise {
-    position: relative;
-  }
-  .bg-noise::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 50;
-    opacity: 0.4;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    mix-blend-mode: multiply;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #2A0C3B;
+    font-family: var(--font-body);
   }
 
-  .text-outline {
-    -webkit-text-stroke: 1px var(--color-berry);
-    color: transparent;
+  body {
+    background-color: #FFFFFF;
+    color: #2A0C3B;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
   }
 }
 
-/* Custom Cursor Styles */
-body {
-  cursor: none;
+.font-calligraphy {
+  font-family: var(--font-display);
+  font-style: italic;
 }
-a, button, [role="button"] {
-  cursor: none;
+
+/* Safe blend for JPEG brand logos on light surfaces */
+.logo-blend {
+  mix-blend-mode: multiply;
+}
+
+@keyframes pb-snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--drift, 28px), 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.pb-snowflake {
+  animation: pb-snowfall var(--dur, 14s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes pb-wordmark-pulse {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.13);
+    opacity: 1;
+  }
+}
+
+@keyframes pb-ring-expand {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes pb-shimmer-sweep {
+  0% {
+    transform: translate3d(-55%, 0, 0);
+  }
+  100% {
+    transform: translate3d(55%, 0, 0);
+  }
+}
+
+.pb-loader-pulse {
+  animation: pb-wordmark-pulse 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.pb-loader-ring {
+  animation: pb-ring-expand 1.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.pb-loader-ring-delay {
+  animation-delay: 0.48s;
+}
+
+.pb-loader-shimmer-beam {
+  background: linear-gradient(
+    110deg,
+    rgba(138, 0, 194, 0) 28%,
+    rgba(255, 85, 240, 0.55) 44%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(138, 0, 194, 0.5) 56%,
+    rgba(138, 0, 194, 0) 72%
+  );
+  animation: pb-shimmer-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes pb-img-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.pb-img-skeleton {
+  background: linear-gradient(90deg, #F8F0FF 25%, #FFF0FC 50%, #F8F0FF 75%);
+  background-size: 200% 100%;
+  animation: pb-img-shimmer 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

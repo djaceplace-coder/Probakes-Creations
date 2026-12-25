@@ -1,0 +1,45 @@
+# Probakes Creations — Search Engine & AI Agent Crawl Policy
+User-agent: *
+Allow: /
+Disallow: /admin
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+Sitemap: https://www.probakescreations.com.ng/sitemap.xml
+# LLM & Agent Index: https://www.probakescreations.com.ng/llms.txt
+# Full Knowledge Base: https://www.probakescreations.com.ng/llms-full.txt
+# Structured JSON Catalog: https://www.probakescreations.com.ng/catalog.json

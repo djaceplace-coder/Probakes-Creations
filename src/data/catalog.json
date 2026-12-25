@@ -1,0 +1,433 @@
+{
+  "site": {
+    "businessName": "Probakes Creations",
+    "shortName": "PROBAKES",
+    "tagline": "Vibrant Custom Cakes & Freshly Baked Everyday Treats",
+    "description": "Probakes Creations bakes show-stopping wedding cakes, birthday cakes, corporate cakes, and fresh everyday treats in Lagos, Nigeria. Build your dream cake online, read our baking journal, and order directly on WhatsApp.",
+    "canonicalUrl": "https://www.probakescreations.com.ng",
+    "whatsappNumber": "2348034130714",
+    "telephone": "+2348034130714",
+    "publicContactEmail": "info@probakescreations.com.ng",
+    "instagramUrl": "https://www.instagram.com/probakescreations",
+    "priceRange": "₦₦",
+    "currency": "NGN",
+    "country": "NG",
+    "city": "Lagos",
+    "serviceArea": "Lagos Metropolis & Nationwide Nigeria (Cold-Chain Freight)",
+    "deliveryCutoffHour": 12,
+    "heroImage": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg",
+    "openingHours": "Mo-Sa 08:00-19:00",
+    "heroHeadline": "Celebrations baked in bold color & joy.",
+    "heroSubheadline": "Handcrafted custom cakes, flaky pastries, and freshly glazed treats made daily in Lagos. Same-day delivery before 12 PM."
+  },
+  "routes": [
+    {
+      "path": "/",
+      "navLabel": "Home",
+      "title": "Probakes Creations | Custom Cakes & Artisan Treats in Lagos",
+      "description": "Bold, joyful custom cakes, freshly baked everyday treats, and an interactive cake builder in Lagos, Nigeria. Order directly on WhatsApp.",
+      "changefreq": "weekly",
+      "priority": "1.0",
+      "sitelink": false
+    },
+    {
+      "path": "/order",
+      "navLabel": "Order Now",
+      "title": "Order Now | Cakes, Treats & Express WhatsApp Checkout",
+      "description": "Browse cakes and everyday treats, build your basket, and send your complete order straight to Probakes Creations on WhatsApp in seconds.",
+      "changefreq": "weekly",
+      "priority": "0.95",
+      "sitelink": true
+    },
+    {
+      "path": "/gallery",
+      "navLabel": "Cake Gallery",
+      "title": "Cake Gallery | 32 Custom Wedding, Birthday & Event Cakes",
+      "description": "Explore 32 handcrafted Wedding, Birthday, Corporate, and Baby Shower cakes by Probakes Creations. Customize any design or order a replica.",
+      "changefreq": "weekly",
+      "priority": "0.9",
+      "sitelink": true
+    },
+    {
+      "path": "/treats",
+      "navLabel": "Everyday Treats",
+      "title": "Everyday Treats & Prices | Donuts, Meat Pies & Cupcakes",
+      "description": "Order Fluffy Jam Donuts, Flaky Rich Meat Pies, Milky Donuts, Cupcakes, Small Chops Platters, Fruit Salad, and Sausage Rolls with live Naira prices.",
+      "changefreq": "weekly",
+      "priority": "0.9",
+      "sitelink": true
+    },
+    {
+      "path": "/builder",
+      "navLabel": "Cake Builder",
+      "title": "Custom Cake Builder | Design Your Cake Tier by Tier",
+      "description": "Use our interactive Cake Builder to choose tiers, sponge flavors, fillings, toppers, cake inscription, and get an instant estimate sent to WhatsApp.",
+      "changefreq": "monthly",
+      "priority": "0.88",
+      "sitelink": true
+    },
+    {
+      "path": "/blog",
+      "navLabel": "Bakehouse Blog",
+      "title": "Probakes Journal | Cake Guides, Recipes & Party Tips",
+      "description": "Read cake sizing guides, Lagos wedding cake trends, flavor pairing secrets, and storage tips straight from the Probakes Creations kitchen.",
+      "changefreq": "weekly",
+      "priority": "0.9",
+      "sitelink": true
+    },
+    {
+      "path": "/flavors",
+      "navLabel": "Flavors",
+      "title": "Flavors, Fillings & Dietary Options | Probakes Creations",
+      "description": "Discover our moist European-butter sponges, Valrhona dark ganache, berry compote, lemon curd, and vegan or gluten-free options.",
+      "changefreq": "monthly",
+      "priority": "0.8",
+      "sitelink": false
+    },
+    {
+      "path": "/delivery",
+      "navLabel": "Delivery",
+      "title": "Delivery, Nationwide Shipping & FAQ | Probakes Creations",
+      "description": "Same-day climate-controlled cake delivery in Lagos (order before 12 PM), overnight cold-chain air freight across Nigeria, and care FAQs.",
+      "changefreq": "monthly",
+      "priority": "0.8",
+      "sitelink": false
+    }
+  ],
+  "categories": [
+    { "id": "cat-wedding", "name": "Wedding", "scope": "cake", "sortOrder": 1 },
+    { "id": "cat-birthday", "name": "Birthday", "scope": "cake", "sortOrder": 2 },
+    { "id": "cat-corporate", "name": "Corporate", "scope": "cake", "sortOrder": 3 },
+    { "id": "cat-baby-shower", "name": "Baby Shower", "scope": "cake", "sortOrder": 4 },
+    { "id": "cat-donuts", "name": "Donuts & Sweet", "scope": "treat", "sortOrder": 1 },
+    { "id": "cat-savory", "name": "Savory Pastries", "scope": "treat", "sortOrder": 2 },
+    { "id": "cat-platters", "name": "Platters & Cups", "scope": "treat", "sortOrder": 3 },
+    { "id": "blog-guides", "name": "Cake Guides", "scope": "blog", "sortOrder": 1 },
+    { "id": "blog-weddings", "name": "Weddings & Events", "scope": "blog", "sortOrder": 2 },
+    { "id": "blog-kitchen", "name": "Kitchen Notes", "scope": "blog", "sortOrder": 3 }
+  ],
+  "treats": [
+    {
+      "id": "t1",
+      "name": "Fluffy Jam Donuts",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 4000,
+      "priceLabel": "₦4,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg",
+      "available": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "t2",
+      "name": "Flaky Rich Meat Pies",
+      "description": "Box of 6",
+      "category": "Savory Pastries",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Flaky%20Rich%20Meat%20Pies.jpeg",
+      "available": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "t3",
+      "name": "Soft Rich Bread Rolls",
+      "description": "Box of 6",
+      "category": "Savory Pastries",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Soft%20Rich%20Bread%20Rolls.jpeg",
+      "available": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "t4",
+      "name": "Chocolate Coated Donuts",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 6500,
+      "priceLabel": "₦6,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Chocolate%20Coated%20Donuts.jpeg",
+      "available": true,
+      "sortOrder": 4
+    },
+    {
+      "id": "t5",
+      "name": "Rich Milky Donuts",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Rich%20Milky%20Donuts.jpeg",
+      "available": true,
+      "sortOrder": 5
+    },
+    {
+      "id": "t6",
+      "name": "Yummy Cupcakes",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 9000,
+      "priceLabel": "₦9,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Yummy%20Cupcakes.jpeg",
+      "available": true,
+      "sortOrder": 6
+    },
+    {
+      "id": "t7",
+      "name": "Mini Small Chops Platter",
+      "description": "Platter",
+      "category": "Platters & Cups",
+      "priceNgn": 25000,
+      "priceLabel": "₦25,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Mini%20Small%20Chops%20Platter.jpeg",
+      "available": true,
+      "sortOrder": 7
+    },
+    {
+      "id": "t8",
+      "name": "Yummy Fruits Salad",
+      "description": "6 Cups",
+      "category": "Platters & Cups",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Yummy%20Fruits%20Salad.jpeg",
+      "available": true,
+      "sortOrder": 8
+    },
+    {
+      "id": "t9",
+      "name": "Yummy Sausage",
+      "description": "Box of 12",
+      "category": "Savory Pastries",
+      "priceNgn": 9000,
+      "priceLabel": "₦9,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Yummy%20Sausage.jpeg",
+      "available": true,
+      "sortOrder": 9
+    }
+  ],
+  "flavors": [
+    {
+      "id": "vanilla",
+      "name": "Vanilla Bean",
+      "kind": "sponge",
+      "color": "#FFFDF7",
+      "accentColor": "#E9D6B0",
+      "description": "Moist Madagascar vanilla sponge crafted with European butter.",
+      "sortOrder": 1
+    },
+    {
+      "id": "strawberry",
+      "name": "Strawberry Pink",
+      "kind": "sponge",
+      "color": "#FFCCF9",
+      "accentColor": "#FF55F0",
+      "description": "Bright strawberry-infused crumb with velvety berry buttercream.",
+      "sortOrder": 2
+    },
+    {
+      "id": "royal-berry",
+      "name": "Royal Berry",
+      "kind": "sponge",
+      "color": "#8A00C2",
+      "accentColor": "#63008D",
+      "description": "Signature violet mixed-berry sponge balanced with subtle tang.",
+      "sortOrder": 3
+    },
+    {
+      "id": "chocolate",
+      "name": "Rich Cacao",
+      "kind": "sponge",
+      "color": "#513027",
+      "accentColor": "#3A1F18",
+      "description": "Deep Dutch-process cocoa sponge built for chocolate lovers.",
+      "sortOrder": 4
+    },
+    {
+      "id": "red-velvet",
+      "name": "Red Velvet",
+      "kind": "sponge",
+      "color": "#B81D4E",
+      "accentColor": "#8C1239",
+      "description": "Classic crimson velvet sponge paired with silky cream cheese icing.",
+      "sortOrder": 5
+    },
+    {
+      "id": "dark-ganache",
+      "name": "Dark Ganache",
+      "kind": "filling",
+      "color": "#4A2E26",
+      "accentColor": "#3B231C",
+      "description": "70% Valrhona chocolate, heavy cream, and a pinch of sea salt.",
+      "sortOrder": 10
+    },
+    {
+      "id": "berry-compote",
+      "name": "Berry Compote",
+      "kind": "filling",
+      "color": "#8A00C2",
+      "accentColor": "#63008D",
+      "description": "Slow-roasted strawberries, raspberries, and fresh lemon zest.",
+      "sortOrder": 11
+    },
+    {
+      "id": "lemon-curd",
+      "name": "Lemon Curd",
+      "kind": "filling",
+      "color": "#F74FE8",
+      "accentColor": "#D619C6",
+      "description": "Tart, bright, velvety citrus curd that balances rich buttercream.",
+      "sortOrder": 12
+    }
+  ],
+  "builderDetails": [
+    { "id": "gold", "name": "24k Edible Gold Flakes", "priceNgn": 8000 },
+    { "id": "acrylic", "name": "Custom Acrylic Topper", "priceNgn": 6500 },
+    { "id": "floral", "name": "Fresh Floral Arrangement", "priceNgn": 12000 },
+    { "id": "drip", "name": "Royal Purple Drip Glaze", "priceNgn": 5000 }
+  ],
+  "dietaryOptions": [
+    "Vegan Available",
+    "Gluten-Free Available",
+    "Eggless Sponge Available"
+  ],
+  "faqs": [
+    {
+      "id": "faq-shelf-life",
+      "question": "What is the shelf life of the cakes?",
+      "answer": "Our cakes are best enjoyed within 3 to 4 days when stored in an airtight box in the refrigerator. Bring them to room temperature 1 to 2 hours before serving for the softest crumb.",
+      "sortOrder": 1
+    },
+    {
+      "id": "faq-deposit",
+      "question": "Do you require a deposit?",
+      "answer": "Yes, all custom orders require a 50% deposit to lock in your date and source specialty ingredients. The remaining balance is due 24 hours before dispatch.",
+      "sortOrder": 2
+    },
+    {
+      "id": "faq-pickup",
+      "question": "Can I arrange my own pickup?",
+      "answer": "Yes! Choose Studio Pickup when confirming your order on WhatsApp. Please keep the cake flat in an air-conditioned vehicle for smooth transit.",
+      "sortOrder": 3
+    },
+    {
+      "id": "faq-same-day",
+      "question": "How fast is same-day delivery in Lagos?",
+      "answer": "Orders placed before 12:00 PM qualify for same-day afternoon or evening delivery across Lagos metropolis via our climate-controlled dispatch team.",
+      "sortOrder": 4
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "rev-1",
+      "text": "The purple and blush wedding cake stole the entire reception. Every single slice vanished in minutes.",
+      "author": "Adaeze O.",
+      "rating": 5,
+      "sortOrder": 1
+    },
+    {
+      "id": "rev-2",
+      "text": "Ordered jam donuts and meat pies at 9 AM for our office team in Victoria Island—arrived warm and fresh by lunchtime.",
+      "author": "Tunde A.",
+      "rating": 5,
+      "sortOrder": 2
+    },
+    {
+      "id": "rev-3",
+      "text": "I customized a two-tier birthday cake right from my phone and sent it to WhatsApp. The final cake matched my dream perfectly.",
+      "author": "Chidinma K.",
+      "rating": 5,
+      "sortOrder": 3
+    }
+  ],
+  "blogs": [
+    {
+      "id": "how-to-choose-wedding-cake-tiers-lagos",
+      "slug": "how-to-choose-wedding-cake-tiers-lagos",
+      "title": "How to Choose the Right Wedding Cake Size & Tiers for Your Lagos Reception",
+      "excerpt": "A practical, stress-free sizing chart for Nigerian weddings—from intimate 80-guest gatherings to grand 400-guest ballrooms.",
+      "category": "Weddings & Events",
+      "author": "Probakes Kitchen",
+      "coverImage": "/src/assets/images/blog_wedding_cake_1798177918110.jpg",
+      "readTimeMinutes": 4,
+      "publishedAt": "2026-12-20",
+      "published": true,
+      "featured": true,
+      "seoTitle": "Wedding Cake Sizing Guide for Lagos Receptions | Probakes Blog",
+      "seoDescription": "Learn how many tiers you need for 80 to 400 wedding guests, smart flavor combos, and delivery tips for Lagos venues.",
+      "ctaLabel": "Customize a Wedding Cake",
+      "ctaLink": "/builder",
+      "blocks": [
+        { "id": "b1", "type": "paragraph", "text": "Picking your wedding cake should feel like the sweetest part of planning—not guesswork. Whether you are hosting 80 close friends in Ikoyi or 400 guests at a grand Lekki ballroom, matching tier count to guest count keeps your centerpiece balanced and generous." },
+        { "id": "b2", "type": "heading", "text": "Our Quick Tier-to-Guest Guide" },
+        { "id": "b3", "type": "list", "items": ["2 Tiers (6\" + 8\"): Serves 40–60 celebration slices — ideal for bridal showers or intimate dinners.", "3 Tiers (6\" + 8\" + 10\"): Serves 90–120 slices — our most requested Lagos traditional & white wedding centerpiece.", "4 Tiers (6\" + 8\" + 10\" + 12\"): Serves 160–220 slices — dramatic height for large ballrooms and high ceilings."] },
+        { "id": "b4", "type": "quote", "text": "Always pair one classic flavor like Vanilla Bean with one bold crowd-pleaser like Rich Cacao or Royal Berry so every guest leaves happy." },
+        { "id": "b5", "type": "heading", "text": "Keeping Frosting Crisp in Lagos Weather" },
+        { "id": "b6", "type": "paragraph", "text": "For outdoor garden receptions, we recommend Swiss meringue buttercream or smooth satin fondant over soft whipped cream. Our climate-controlled delivery team brings your cake chilled and sets it up right before guests arrive." }
+      ]
+    },
+    {
+      "id": "secret-behind-moist-sponge-cakes",
+      "slug": "secret-behind-moist-sponge-cakes",
+      "title": "Inside the Probakes Kitchen: Why Real Butter & Fresh Berries Change Everything",
+      "excerpt": "A peek behind the whisk at how European butter, Madagascar vanilla pods, and roasted fruit compotes create our signature melt-in-your-mouth crumb.",
+      "category": "Kitchen Notes",
+      "author": "Probakes Kitchen",
+      "coverImage": "/src/assets/images/blog_baking_ingredients_1798177916797.jpg",
+      "readTimeMinutes": 3,
+      "publishedAt": "2026-12-16",
+      "published": true,
+      "featured": false,
+      "seoTitle": "Inside the Probakes Kitchen: Ingredients & Craft | Probakes Blog",
+      "seoDescription": "Discover the real butter, Madagascar vanilla, and slow-roasted berry compotes behind Probakes Creations cakes and cupcakes.",
+      "ctaLabel": "Explore All Flavors",
+      "ctaLink": "/flavors",
+      "blocks": [
+        { "id": "b1", "type": "paragraph", "text": "Great cakes never rely on heavy syrup to fake moisture. It starts with room-temperature ingredients, patient creaming, and choosing flavors that taste real from the first forkful to the last crumb." },
+        { "id": "b2", "type": "heading", "text": "Three Ingredients We Never Compromise" },
+        { "id": "b3", "type": "list", "items": ["European-style cultured butter for velvety tenderness in every sponge.", "Real Madagascar vanilla bean paste instead of harsh artificial essence.", "Slow-roasted strawberry and raspberry compote cooked in small batches each morning."] },
+        { "id": "b4", "type": "paragraph", "text": "Every tier is baked fresh to order, chilled to lock in moisture, and hand-finished with smooth piping before leaving our studio." }
+      ]
+    },
+    {
+      "id": "planning-office-treat-boxes-guide",
+      "slug": "planning-office-treat-boxes-guide",
+      "title": "The Ultimate Office & Party Treat Box Checklist (Donuts, Meat Pies & Small Chops)",
+      "excerpt": "Planning a team celebration, birthday surprise, or weekend hangout? Here is the exact mix of sweet and savory boxes everyone fights over first.",
+      "category": "Cake Guides",
+      "author": "Probakes Kitchen",
+      "coverImage": "/src/assets/images/artisan_treats_spread_1798177917507.jpg",
+      "readTimeMinutes": 3,
+      "publishedAt": "2026-12-10",
+      "published": true,
+      "featured": false,
+      "seoTitle": "Office & Party Treat Box Guide in Lagos | Probakes Blog",
+      "seoDescription": "How to mix Fluffy Jam Donuts, Flaky Meat Pies, Cupcakes, and Small Chops Platters for any group size with instant WhatsApp ordering.",
+      "ctaLabel": "Order Treat Boxes Now",
+      "ctaLink": "/order",
+      "blocks": [
+        { "id": "b1", "type": "paragraph", "text": "When you are feeding a crowd, balance is everything. Pair warm, savory flaky pastries with pillowy glazed donuts so both sweet-tooth guests and savory snackers feel spoiled." },
+        { "id": "b2", "type": "heading", "text": "Easy Formula for 20 Guests" },
+        { "id": "b3", "type": "list", "items": ["2 boxes of Flaky Rich Meat Pies (12 pieces)", "2 boxes of Fluffy Jam or Rich Milky Donuts (12 pieces)", "1 box of Yummy Cupcakes (6 pieces)", "1 Mini Small Chops Platter for effortless sharing"] },
+        { "id": "b4", "type": "quote", "text": "Order before 12:00 PM on WhatsApp and our dispatch team can deliver your entire treat spread the very same afternoon across Lagos." }
+      ]
+    }
+  ],
+  "cakeCategories": ["Wedding", "Birthday", "Corporate", "Baby Shower"],
+  "cakeFrostings": [
+    "Vanilla Buttercream",
+    "Berry Compote",
+    "Dark Chocolate Ganache",
+    "Fondant & Gold Leaf",
+    "Pastel Swirl",
+    "Confetti Buttercream",
+    "Swiss Meringue",
+    "Mirror Glaze",
+    "Rustic Buttercream",
+    "Rosette Piped"
+  ],
+  "cakeCount": 32,
+  "cakeTiersCycle": [3, 1, 2, 4, 2, 1, 1, 3],
+  "cakeHoursCycle": [14, 4, 8, 24, 6, 5, 12, 16]
+}

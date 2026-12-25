@@ -1,107 +1,186 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import Lenis from 'lenis';
-import Cursor from './Cursor';
+import { Menu, MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import Footer from './Footer';
-import { motion } from 'motion/react';
-import { MessageCircle } from 'lucide-react';
+import CartDrawer from './CartDrawer';
+import ChristmasEffects from './ChristmasEffects';
+import { useCatalog } from '../context/CatalogContext';
+import { useCart } from '../context/CartContext';
+import { BRAND_ASSETS } from '../data/cakes';
+import { buildWhatsAppUrl } from '../lib/catalogService';
+
+const NAV_LINKS = [
+  { to: '/order', label: 'Order Now' },
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/treats', label: 'Treats' },
+  { to: '/builder', label: 'Builder' },
+  { to: '/blog', label: 'Blog' },
+];
 
 export default function Layout() {
   const location = useLocation();
-
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, [location.pathname]); // Re-initialize or handle scroll on navigation if needed
+  const { siteConfig } = useCatalog();
+  const { totalCount, setDrawerOpen } = useCart();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  return (
-    <div className="bg-noise min-h-screen selection:bg-blush selection:text-berry flex flex-col font-body">
-      <Cursor />
-      
-      {/* Navigation Header */}
-      <header className="fixed top-0 left-0 w-full z-40 px-4 md:px-8 py-4 md:py-6 pointer-events-none">
-        <div className="max-w-7xl mx-auto flex justify-between items-center w-full pointer-events-auto">
-          
-          {/* Mobile Back Button (Left side, only on mobile when not on home) */}
-          <div className="flex md:hidden flex-1 justify-start">
-            {location.pathname !== '/' && (
-              <Link 
-                to="/" 
-                className="flex items-center gap-1 text-[10px] tracking-widest uppercase hover:opacity-70 text-berry bg-berry/10 border border-berry/20 px-3 py-2 rounded-full transition-all"
-              >
-                <span className="text-sm leading-none">&larr;</span> Back
-              </Link>
-            )}
-          </div>
+  const isBlogRoute = location.pathname.startsWith('/blog');
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
-          {/* Logo (Centered on mobile, Left on desktop) */}
-          <Link to="/" className="flex items-center justify-center font-display text-2xl md:text-3xl tracking-tight text-berry hover:opacity-70 transition-opacity flex-shrink-0">
-            PROBAKES
+  const quickWhatsApp = buildWhatsAppUrl(
+    siteConfig.whatsappNumber,
+    `Hi ${siteConfig.businessName}! I'm reaching out from your website to order a cake or treats.`,
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white text-ink font-body">
+      {/* Clean 3-Zone Top Bar Contract */}
+      {!isAdminRoute && <ChristmasEffects />}
+      <header className="sticky top-0 z-40 h-[68px] md:h-[78px] bg-white/95 backdrop-blur-md border-b border-plum-border">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 md:gap-8">
+          {/* Zone 1: Real Wordmark Logo */}
+          <Link
+            to="/"
+            className="flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-royal rounded-lg"
+            aria-label={`${siteConfig.businessName} Home`}
+          >
+            <img
+              src={BRAND_ASSETS.wordmarkLogo}
+              alt="Probakes Creations"
+              decoding="sync"
+              fetchPriority="high"
+              className="h-12 sm:h-[54px] md:h-[61px] w-auto object-contain"
+            />
           </Link>
 
-          {/* Mobile Right Spacer (to keep logo perfectly centered on mobile if back button is present) */}
-          <div className="flex md:hidden flex-1 justify-end"></div>
-
-          {/* Desktop Nav (Right side) */}
-          <nav className="hidden md:flex flex-1 justify-end items-center gap-8 text-sm tracking-widest uppercase text-berry">
-            <Link to="/gallery" className="hover:opacity-70 transition-opacity">Gallery</Link>
-            <Link to="/treats" className="hover:opacity-70 transition-opacity">Treats</Link>
-            <Link to="/builder" className="hover:opacity-70 transition-opacity">Builder</Link>
-            <Link to="/flavors" className="hover:opacity-70 transition-opacity">Flavors</Link>
-            <Link to="/delivery" className="hover:opacity-70 transition-opacity">Delivery</Link>
-            
-            {/* Desktop Back to Home */}
-            {location.pathname !== '/' && (
-              <Link 
-                to="/" 
-                className="flex items-center gap-2 text-xs tracking-[0.2em] uppercase hover:bg-berry hover:text-buttercream transition-colors border border-berry px-5 py-2.5 rounded-full ml-4"
-              >
-                Home <span className="text-lg leading-none">&rarr;</span>
-              </Link>
-            )}
+          {/* Zone 2: 5 concise single-line navigation links */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-ink-muted" aria-label="Main navigation">
+            {NAV_LINKS.map((item) => {
+              const active =
+                location.pathname === item.to ||
+                (item.to === '/blog' && isBlogRoute);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                    active
+                      ? 'text-royal border-frosting font-semibold'
+                      : 'border-transparent hover:text-royal'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
+
+          {/* Zone 3: Single primary action (+ mobile menu toggle) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-royal text-white text-sm font-semibold hover:bg-royal-dark transition-colors whitespace-nowrap shrink-0"
+              aria-label={`Open order bag with ${totalCount} items`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span className="hidden sm:inline">Order Bag</span>
+              {totalCount > 0 && (
+                <span className="tabular-nums text-xs font-bold bg-frosting text-royal-deep px-1.5 py-0.5 rounded-md">
+                  {totalCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="md:hidden w-10 h-10 rounded-xl border border-plum-border flex items-center justify-center text-royal hover:bg-orchid transition-colors"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Slide-Down Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.nav
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              aria-label="Mobile navigation"
+              className="md:hidden bg-white border-b border-plum-border shadow-xl px-4 py-4 space-y-1"
+            >
+              {NAV_LINKS.map((item) => {
+                const active =
+                  location.pathname === item.to || (item.to === '/blog' && isBlogRoute);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`block px-4 py-3 rounded-xl text-base font-medium transition-colors ${
+                      active ? 'bg-blush-pop text-royal font-semibold' : 'text-ink hover:bg-orchid'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <div className="pt-2 mt-2 border-t border-plum-border grid grid-cols-2 gap-2">
+                <Link
+                  to="/flavors"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:bg-orchid text-center"
+                >
+                  Flavors
+                </Link>
+                <Link
+                  to="/delivery"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:bg-orchid text-center"
+                >
+                  Delivery &amp; FAQ
+                </Link>
+              </div>
+              <a
+                href={quickWhatsApp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-royal text-white text-sm font-semibold"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Chat on WhatsApp
+              </a>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <main className="flex-grow">
         <Outlet />
       </main>
-      <Footer />
 
-      {/* Global Floating Action Button */}
-      <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={() => {
-          const message = encodeURIComponent("Hi Probakes, I'm reaching out directly from your website to order a cake.");
-          window.open(`https://wa.me/2348034130714?text=${message}`, '_blank');
-        }}
-        className="fixed bottom-8 right-8 z-50 w-16 h-16 bg-berry text-blush rounded-full flex items-center justify-center shadow-2xl shadow-berry/30 hover:bg-berry/90 transition-colors"
-      >
-        <MessageCircle size={28} />
-      </motion.button>
+      {!isAdminRoute && <Footer />}
+      <CartDrawer />
+
+      {/* Compact WhatsApp Floating Action Button */}
+      {!isAdminRoute && (
+        <a
+          href={quickWhatsApp}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Order directly on WhatsApp"
+          className="fixed bottom-5 right-5 z-40 w-13 h-13 md:w-14 md:h-14 rounded-full bg-royal text-white shadow-lg shadow-royal/30 hover:bg-royal-dark hover:scale-105 transition-all flex items-center justify-center"
+        >
+          <MessageCircle className="w-6 h-6" />
+        </a>
+      )}
     </div>
   );
 }

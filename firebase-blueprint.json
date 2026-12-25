@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "Cake": {
+      "title": "Cake",
+      "description": "A handcrafted cake design in the Probakes Creations portfolio gallery.",
+      "type": "object",
+      "properties": {
+        "cakeNumber": { "type": "number" },
+        "type": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "img": { "type": "string", "maxLength": 350000 },
+        "tiers": { "type": "number" },
+        "frosting": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hours": { "type": "number" },
+        "priceNgn": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cakeNumber", "type", "img", "tiers", "frosting", "hours", "featured", "createdAt", "updatedAt"]
+    },
+    "Treat": {
+      "title": "Treat",
+      "description": "An everyday baked treat available for direct order.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 40 },
+        "priceNgn": { "type": "number" },
+        "priceLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "image": { "type": "string", "maxLength": 350000 },
+        "available": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "priceNgn", "priceLabel", "image", "available", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Flavor": {
+      "title": "Flavor",
+      "description": "A cake sponge flavor or premium filling.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "kind": { "type": "string", "enum": ["sponge", "filling"], "maxLength": 20 },
+        "color": { "type": "string", "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accentColor": { "type": "string", "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "kind", "color", "accentColor", "description", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Custom category for cakes, treats, or blog posts.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "scope": { "type": "string", "enum": ["cake", "treat", "blog"], "maxLength": 16 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "scope", "sortOrder", "updatedAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Editorial blog article with structured safe content blocks and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "excerpt": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "author": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "coverImage": { "type": "string", "maxLength": 350000 },
+        "readTimeMinutes": { "type": "number" },
+        "publishedAt": { "type": "string", "maxLength": 30 },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 240 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "ctaLink": { "type": "string", "maxLength": 120 },
+        "blocks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "excerpt", "category", "author", "coverImage", "readTimeMinutes", "publishedAt", "published", "blocks", "createdAt", "updatedAt"]
+    },
+    "Faq": {
+      "title": "Faq",
+      "description": "Frequently asked question about delivery, deposits, or cake care.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "answer": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A published customer review.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "author": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "rating": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "author", "rating", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public storefront CMS configuration, hero text, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "shortName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "heroHeadline": { "type": "string", "maxLength": 120 },
+        "heroSubheadline": { "type": "string", "maxLength": 280 },
+        "canonicalUrl": { "type": "string", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{7,15}$" },
+        "telephone": { "type": "string", "maxLength": 24 },
+        "publicContactEmail": { "type": "string", "maxLength": 120 },
+        "instagramUrl": { "type": "string", "maxLength": 200 },
+        "serviceArea": { "type": "string", "maxLength": 160 },
+        "deliveryCutoffHour": { "type": "number" },
+        "christmasMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "shortName", "tagline", "description", "canonicalUrl", "whatsappNumber", "telephone", "publicContactEmail", "instagramUrl", "serviceArea", "deliveryCutoffHour", "updatedAt"]
+    },
+    "OrderInquiry": {
+      "title": "OrderInquiry",
+      "description": "Public guest order inquiry logged when sending an order to WhatsApp.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["custom_cake", "treat", "replica_cake", "basket"], "maxLength": 24 },
+        "itemName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "tiers": { "type": "number" },
+        "quantityLabel": { "type": "string", "maxLength": 60 },
+        "priceNgn": { "type": "number" },
+        "deliveryType": { "type": "string", "maxLength": 40 },
+        "deliveryDate": { "type": "string", "maxLength": 30 },
+        "baseCakeRef": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "itemName", "summary", "status", "createdAt", "updatedAt"]
+    },
+    "AdminAuthConfig": {
+      "title": "AdminAuthConfig",
+      "description": "Unreadable server-verified SHA-256 hash of the admin passcode.",
+      "type": "object",
+      "properties": {
+        "passcodeHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["passcodeHash", "updatedAt"]
+    },
+    "AdminGateProof": {
+      "title": "AdminGateProof",
+      "description": "Ephemeral atomic write-batch verification ticket checked by rules.",
+      "type": "object",
+      "properties": {
+        "proof": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "ts": { "type": "string", "format": "date-time" }
+      },
+      "required": ["proof", "ts"]
+    }
+  },
+  "firestore": {
+    "/cakes/{cakeId}": { "schema": { "$ref": "#/entities/Cake" }, "description": "Public bakery portfolio cakes; passcode-verified admin writes." },
+    "/treats/{treatId}": { "schema": { "$ref": "#/entities/Treat" }, "description": "Public everyday treats catalog; passcode-verified admin writes." },
+    "/flavors/{flavorId}": { "schema": { "$ref": "#/entities/Flavor" }, "description": "Public cake sponges and fillings; passcode-verified admin writes." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Custom categories for cakes, treats, and blog posts." },
+    "/blogs/{blogId}": { "schema": { "$ref": "#/entities/BlogPost" }, "description": "Published blog articles; passcode-verified admin writes." },
+    "/faqs/{faqId}": { "schema": { "$ref": "#/entities/Faq" }, "description": "Public delivery and care FAQs." },
+    "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Public customer reviews." },
+    "/siteConfig/{configId}": { "schema": { "$ref": "#/entities/SiteConfig" }, "description": "Public storefront CMS and SEO config." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/OrderInquiry" }, "description": "Guest order logs (no PII); admin reads/manages." },
+    "/adminAuth/{docId}": { "schema": { "$ref": "#/entities/AdminAuthConfig" }, "description": "Unreadable passcode hash config for cross-device /admin lock." },
+    "/adminGate/{docId}": { "schema": { "$ref": "#/entities/AdminGateProof" }, "description": "Unreadable atomic write-batch proof ticket." }
+  }
+}

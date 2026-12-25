@@ -1,0 +1,728 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-12-25T06:28:11.877Z",
+  "site": {
+    "businessName": "Probakes Creations",
+    "shortName": "PROBAKES",
+    "tagline": "Vibrant Custom Cakes & Freshly Baked Everyday Treats",
+    "description": "Probakes Creations bakes show-stopping wedding cakes, birthday cakes, corporate cakes, and fresh everyday treats in Lagos, Nigeria. Build your dream cake online, read our baking journal, and order directly on WhatsApp.",
+    "canonicalUrl": "https://www.probakescreations.com.ng",
+    "whatsappNumber": "2348034130714",
+    "telephone": "+2348034130714",
+    "publicContactEmail": "info@probakescreations.com.ng",
+    "instagramUrl": "https://www.instagram.com/probakescreations",
+    "priceRange": "₦₦",
+    "currency": "NGN",
+    "country": "NG",
+    "city": "Lagos",
+    "serviceArea": "Lagos Metropolis & Nationwide Nigeria (Cold-Chain Freight)",
+    "deliveryCutoffHour": 12,
+    "heroImage": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg",
+    "openingHours": "Mo-Sa 08:00-19:00",
+    "heroHeadline": "Celebrations baked in bold color & joy.",
+    "heroSubheadline": "Handcrafted custom cakes, flaky pastries, and freshly glazed treats made daily in Lagos. Same-day delivery before 12 PM."
+  },
+  "routes": [
+    {
+      "path": "/",
+      "navLabel": "Home",
+      "title": "Probakes Creations | Custom Cakes & Artisan Treats in Lagos",
+      "description": "Bold, joyful custom cakes, freshly baked everyday treats, and an interactive cake builder in Lagos, Nigeria. Order directly on WhatsApp.",
+      "changefreq": "weekly",
+      "priority": "1.0",
+      "sitelink": false,
+      "url": "https://www.probakescreations.com.ng/"
+    },
+    {
+      "path": "/order",
+      "navLabel": "Order Now",
+      "title": "Order Now | Cakes, Treats & Express WhatsApp Checkout",
+      "description": "Browse cakes and everyday treats, build your basket, and send your complete order straight to Probakes Creations on WhatsApp in seconds.",
+      "changefreq": "weekly",
+      "priority": "0.95",
+      "sitelink": true,
+      "url": "https://www.probakescreations.com.ng/order"
+    },
+    {
+      "path": "/gallery",
+      "navLabel": "Cake Gallery",
+      "title": "Cake Gallery | 32 Custom Wedding, Birthday & Event Cakes",
+      "description": "Explore 32 handcrafted Wedding, Birthday, Corporate, and Baby Shower cakes by Probakes Creations. Customize any design or order a replica.",
+      "changefreq": "weekly",
+      "priority": "0.9",
+      "sitelink": true,
+      "url": "https://www.probakescreations.com.ng/gallery"
+    },
+    {
+      "path": "/treats",
+      "navLabel": "Everyday Treats",
+      "title": "Everyday Treats & Prices | Donuts, Meat Pies & Cupcakes",
+      "description": "Order Fluffy Jam Donuts, Flaky Rich Meat Pies, Milky Donuts, Cupcakes, Small Chops Platters, Fruit Salad, and Sausage Rolls with live Naira prices.",
+      "changefreq": "weekly",
+      "priority": "0.9",
+      "sitelink": true,
+      "url": "https://www.probakescreations.com.ng/treats"
+    },
+    {
+      "path": "/builder",
+      "navLabel": "Cake Builder",
+      "title": "Custom Cake Builder | Design Your Cake Tier by Tier",
+      "description": "Use our interactive Cake Builder to choose tiers, sponge flavors, fillings, toppers, cake inscription, and get an instant estimate sent to WhatsApp.",
+      "changefreq": "monthly",
+      "priority": "0.88",
+      "sitelink": true,
+      "url": "https://www.probakescreations.com.ng/builder"
+    },
+    {
+      "path": "/blog",
+      "navLabel": "Bakehouse Blog",
+      "title": "Probakes Journal | Cake Guides, Recipes & Party Tips",
+      "description": "Read cake sizing guides, Lagos wedding cake trends, flavor pairing secrets, and storage tips straight from the Probakes Creations kitchen.",
+      "changefreq": "weekly",
+      "priority": "0.9",
+      "sitelink": true,
+      "url": "https://www.probakescreations.com.ng/blog"
+    },
+    {
+      "path": "/flavors",
+      "navLabel": "Flavors",
+      "title": "Flavors, Fillings & Dietary Options | Probakes Creations",
+      "description": "Discover our moist European-butter sponges, Valrhona dark ganache, berry compote, lemon curd, and vegan or gluten-free options.",
+      "changefreq": "monthly",
+      "priority": "0.8",
+      "sitelink": false,
+      "url": "https://www.probakescreations.com.ng/flavors"
+    },
+    {
+      "path": "/delivery",
+      "navLabel": "Delivery",
+      "title": "Delivery, Nationwide Shipping & FAQ | Probakes Creations",
+      "description": "Same-day climate-controlled cake delivery in Lagos (order before 12 PM), overnight cold-chain air freight across Nigeria, and care FAQs.",
+      "changefreq": "monthly",
+      "priority": "0.8",
+      "sitelink": false,
+      "url": "https://www.probakescreations.com.ng/delivery"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-wedding",
+      "name": "Wedding",
+      "scope": "cake",
+      "sortOrder": 1
+    },
+    {
+      "id": "cat-birthday",
+      "name": "Birthday",
+      "scope": "cake",
+      "sortOrder": 2
+    },
+    {
+      "id": "cat-corporate",
+      "name": "Corporate",
+      "scope": "cake",
+      "sortOrder": 3
+    },
+    {
+      "id": "cat-baby-shower",
+      "name": "Baby Shower",
+      "scope": "cake",
+      "sortOrder": 4
+    },
+    {
+      "id": "cat-donuts",
+      "name": "Donuts & Sweet",
+      "scope": "treat",
+      "sortOrder": 1
+    },
+    {
+      "id": "cat-savory",
+      "name": "Savory Pastries",
+      "scope": "treat",
+      "sortOrder": 2
+    },
+    {
+      "id": "cat-platters",
+      "name": "Platters & Cups",
+      "scope": "treat",
+      "sortOrder": 3
+    },
+    {
+      "id": "blog-guides",
+      "name": "Cake Guides",
+      "scope": "blog",
+      "sortOrder": 1
+    },
+    {
+      "id": "blog-weddings",
+      "name": "Weddings & Events",
+      "scope": "blog",
+      "sortOrder": 2
+    },
+    {
+      "id": "blog-kitchen",
+      "name": "Kitchen Notes",
+      "scope": "blog",
+      "sortOrder": 3
+    }
+  ],
+  "treats": [
+    {
+      "id": "t1",
+      "name": "Fluffy Jam Donuts",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 4000,
+      "priceLabel": "₦4,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg",
+      "available": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "t2",
+      "name": "Flaky Rich Meat Pies",
+      "description": "Box of 6",
+      "category": "Savory Pastries",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Flaky%20Rich%20Meat%20Pies.jpeg",
+      "available": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "t3",
+      "name": "Soft Rich Bread Rolls",
+      "description": "Box of 6",
+      "category": "Savory Pastries",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Soft%20Rich%20Bread%20Rolls.jpeg",
+      "available": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "t4",
+      "name": "Chocolate Coated Donuts",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 6500,
+      "priceLabel": "₦6,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Chocolate%20Coated%20Donuts.jpeg",
+      "available": true,
+      "sortOrder": 4
+    },
+    {
+      "id": "t5",
+      "name": "Rich Milky Donuts",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Rich%20Milky%20Donuts.jpeg",
+      "available": true,
+      "sortOrder": 5
+    },
+    {
+      "id": "t6",
+      "name": "Yummy Cupcakes",
+      "description": "Box of 6",
+      "category": "Donuts & Sweet",
+      "priceNgn": 9000,
+      "priceLabel": "₦9,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Yummy%20Cupcakes.jpeg",
+      "available": true,
+      "sortOrder": 6
+    },
+    {
+      "id": "t7",
+      "name": "Mini Small Chops Platter",
+      "description": "Platter",
+      "category": "Platters & Cups",
+      "priceNgn": 25000,
+      "priceLabel": "₦25,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Mini%20Small%20Chops%20Platter.jpeg",
+      "available": true,
+      "sortOrder": 7
+    },
+    {
+      "id": "t8",
+      "name": "Yummy Fruits Salad",
+      "description": "6 Cups",
+      "category": "Platters & Cups",
+      "priceNgn": 7500,
+      "priceLabel": "₦7,500",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Yummy%20Fruits%20Salad.jpeg",
+      "available": true,
+      "sortOrder": 8
+    },
+    {
+      "id": "t9",
+      "name": "Yummy Sausage",
+      "description": "Box of 12",
+      "category": "Savory Pastries",
+      "priceNgn": 9000,
+      "priceLabel": "₦9,000",
+      "image": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Yummy%20Sausage.jpeg",
+      "available": true,
+      "sortOrder": 9
+    }
+  ],
+  "spongeFlavors": [
+    {
+      "id": "vanilla",
+      "name": "Vanilla Bean",
+      "kind": "sponge",
+      "color": "#FFFDF7",
+      "accentColor": "#E9D6B0",
+      "description": "Moist Madagascar vanilla sponge crafted with European butter.",
+      "sortOrder": 1
+    },
+    {
+      "id": "strawberry",
+      "name": "Strawberry Pink",
+      "kind": "sponge",
+      "color": "#FFCCF9",
+      "accentColor": "#FF55F0",
+      "description": "Bright strawberry-infused crumb with velvety berry buttercream.",
+      "sortOrder": 2
+    },
+    {
+      "id": "royal-berry",
+      "name": "Royal Berry",
+      "kind": "sponge",
+      "color": "#8A00C2",
+      "accentColor": "#63008D",
+      "description": "Signature violet mixed-berry sponge balanced with subtle tang.",
+      "sortOrder": 3
+    },
+    {
+      "id": "chocolate",
+      "name": "Rich Cacao",
+      "kind": "sponge",
+      "color": "#513027",
+      "accentColor": "#3A1F18",
+      "description": "Deep Dutch-process cocoa sponge built for chocolate lovers.",
+      "sortOrder": 4
+    },
+    {
+      "id": "red-velvet",
+      "name": "Red Velvet",
+      "kind": "sponge",
+      "color": "#B81D4E",
+      "accentColor": "#8C1239",
+      "description": "Classic crimson velvet sponge paired with silky cream cheese icing.",
+      "sortOrder": 5
+    }
+  ],
+  "fillingFlavors": [
+    {
+      "id": "dark-ganache",
+      "name": "Dark Ganache",
+      "kind": "filling",
+      "color": "#4A2E26",
+      "accentColor": "#3B231C",
+      "description": "70% Valrhona chocolate, heavy cream, and a pinch of sea salt.",
+      "sortOrder": 10
+    },
+    {
+      "id": "berry-compote",
+      "name": "Berry Compote",
+      "kind": "filling",
+      "color": "#8A00C2",
+      "accentColor": "#63008D",
+      "description": "Slow-roasted strawberries, raspberries, and fresh lemon zest.",
+      "sortOrder": 11
+    },
+    {
+      "id": "lemon-curd",
+      "name": "Lemon Curd",
+      "kind": "filling",
+      "color": "#F74FE8",
+      "accentColor": "#D619C6",
+      "description": "Tart, bright, velvety citrus curd that balances rich buttercream.",
+      "sortOrder": 12
+    }
+  ],
+  "builderDetails": [
+    {
+      "id": "gold",
+      "name": "24k Edible Gold Flakes",
+      "priceNgn": 8000
+    },
+    {
+      "id": "acrylic",
+      "name": "Custom Acrylic Topper",
+      "priceNgn": 6500
+    },
+    {
+      "id": "floral",
+      "name": "Fresh Floral Arrangement",
+      "priceNgn": 12000
+    },
+    {
+      "id": "drip",
+      "name": "Royal Purple Drip Glaze",
+      "priceNgn": 5000
+    }
+  ],
+  "dietaryOptions": [
+    "Vegan Available",
+    "Gluten-Free Available",
+    "Eggless Sponge Available"
+  ],
+  "cakeCategories": [
+    "Wedding",
+    "Birthday",
+    "Corporate",
+    "Baby Shower"
+  ],
+  "cakes": [
+    {
+      "id": 1,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake1.jpeg",
+      "tiers": 3,
+      "frosting": "Vanilla Buttercream",
+      "hours": 14
+    },
+    {
+      "id": 2,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake2.jpeg",
+      "tiers": 1,
+      "frosting": "Berry Compote",
+      "hours": 4
+    },
+    {
+      "id": 3,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake3.jpeg",
+      "tiers": 2,
+      "frosting": "Dark Chocolate Ganache",
+      "hours": 8
+    },
+    {
+      "id": 4,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake4.jpeg",
+      "tiers": 4,
+      "frosting": "Fondant & Gold Leaf",
+      "hours": 24
+    },
+    {
+      "id": 5,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake5.jpeg",
+      "tiers": 2,
+      "frosting": "Pastel Swirl",
+      "hours": 6
+    },
+    {
+      "id": 6,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake6.jpeg",
+      "tiers": 1,
+      "frosting": "Confetti Buttercream",
+      "hours": 5
+    },
+    {
+      "id": 7,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake7.jpeg",
+      "tiers": 1,
+      "frosting": "Swiss Meringue",
+      "hours": 12
+    },
+    {
+      "id": 8,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake8.jpeg",
+      "tiers": 3,
+      "frosting": "Mirror Glaze",
+      "hours": 16
+    },
+    {
+      "id": 9,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake9.jpeg",
+      "tiers": 3,
+      "frosting": "Rustic Buttercream",
+      "hours": 14
+    },
+    {
+      "id": 10,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake10.jpeg",
+      "tiers": 1,
+      "frosting": "Rosette Piped",
+      "hours": 4
+    },
+    {
+      "id": 11,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake11.jpeg",
+      "tiers": 2,
+      "frosting": "Vanilla Buttercream",
+      "hours": 8
+    },
+    {
+      "id": 12,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake12.jpeg",
+      "tiers": 4,
+      "frosting": "Berry Compote",
+      "hours": 24
+    },
+    {
+      "id": 13,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake13.jpeg",
+      "tiers": 2,
+      "frosting": "Dark Chocolate Ganache",
+      "hours": 6
+    },
+    {
+      "id": 14,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake14.jpeg",
+      "tiers": 1,
+      "frosting": "Fondant & Gold Leaf",
+      "hours": 5
+    },
+    {
+      "id": 15,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake15.jpeg",
+      "tiers": 1,
+      "frosting": "Pastel Swirl",
+      "hours": 12
+    },
+    {
+      "id": 16,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake16.jpeg",
+      "tiers": 3,
+      "frosting": "Confetti Buttercream",
+      "hours": 16
+    },
+    {
+      "id": 17,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake17.jpeg",
+      "tiers": 3,
+      "frosting": "Swiss Meringue",
+      "hours": 14
+    },
+    {
+      "id": 18,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake18.jpeg",
+      "tiers": 1,
+      "frosting": "Mirror Glaze",
+      "hours": 4
+    },
+    {
+      "id": 19,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake19.jpeg",
+      "tiers": 2,
+      "frosting": "Rustic Buttercream",
+      "hours": 8
+    },
+    {
+      "id": 20,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake20.jpeg",
+      "tiers": 4,
+      "frosting": "Rosette Piped",
+      "hours": 24
+    },
+    {
+      "id": 21,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake21.jpeg",
+      "tiers": 2,
+      "frosting": "Vanilla Buttercream",
+      "hours": 6
+    },
+    {
+      "id": 22,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake22.jpeg",
+      "tiers": 1,
+      "frosting": "Berry Compote",
+      "hours": 5
+    },
+    {
+      "id": 23,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake23.jpeg",
+      "tiers": 1,
+      "frosting": "Dark Chocolate Ganache",
+      "hours": 12
+    },
+    {
+      "id": 24,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake24.jpeg",
+      "tiers": 3,
+      "frosting": "Fondant & Gold Leaf",
+      "hours": 16
+    },
+    {
+      "id": 25,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake25.jpeg",
+      "tiers": 3,
+      "frosting": "Pastel Swirl",
+      "hours": 14
+    },
+    {
+      "id": 26,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake26.jpeg",
+      "tiers": 1,
+      "frosting": "Confetti Buttercream",
+      "hours": 4
+    },
+    {
+      "id": 27,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake27.jpeg",
+      "tiers": 2,
+      "frosting": "Swiss Meringue",
+      "hours": 8
+    },
+    {
+      "id": 28,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake28.jpeg",
+      "tiers": 4,
+      "frosting": "Mirror Glaze",
+      "hours": 24
+    },
+    {
+      "id": 29,
+      "type": "Wedding",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake29.jpeg",
+      "tiers": 2,
+      "frosting": "Rustic Buttercream",
+      "hours": 6
+    },
+    {
+      "id": 30,
+      "type": "Birthday",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake30.jpeg",
+      "tiers": 1,
+      "frosting": "Rosette Piped",
+      "hours": 5
+    },
+    {
+      "id": 31,
+      "type": "Corporate",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake31.jpeg",
+      "tiers": 1,
+      "frosting": "Vanilla Buttercream",
+      "hours": 12
+    },
+    {
+      "id": 32,
+      "type": "Baby Shower",
+      "img": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/PBCake32.jpeg",
+      "tiers": 3,
+      "frosting": "Berry Compote",
+      "hours": 16
+    }
+  ],
+  "blogs": [
+    {
+      "id": "how-to-choose-wedding-cake-tiers-lagos",
+      "slug": "how-to-choose-wedding-cake-tiers-lagos",
+      "title": "How to Choose the Right Wedding Cake Size & Tiers for Your Lagos Reception",
+      "excerpt": "A practical, stress-free sizing chart for Nigerian weddings—from intimate 80-guest gatherings to grand 400-guest ballrooms.",
+      "category": "Weddings & Events",
+      "author": "Probakes Kitchen",
+      "publishedAt": "2026-12-20",
+      "readTimeMinutes": 4,
+      "url": "https://www.probakescreations.com.ng/blog/how-to-choose-wedding-cake-tiers-lagos"
+    },
+    {
+      "id": "secret-behind-moist-sponge-cakes",
+      "slug": "secret-behind-moist-sponge-cakes",
+      "title": "Inside the Probakes Kitchen: Why Real Butter & Fresh Berries Change Everything",
+      "excerpt": "A peek behind the whisk at how European butter, Madagascar vanilla pods, and roasted fruit compotes create our signature melt-in-your-mouth crumb.",
+      "category": "Kitchen Notes",
+      "author": "Probakes Kitchen",
+      "publishedAt": "2026-12-16",
+      "readTimeMinutes": 3,
+      "url": "https://www.probakescreations.com.ng/blog/secret-behind-moist-sponge-cakes"
+    },
+    {
+      "id": "planning-office-treat-boxes-guide",
+      "slug": "planning-office-treat-boxes-guide",
+      "title": "The Ultimate Office & Party Treat Box Checklist (Donuts, Meat Pies & Small Chops)",
+      "excerpt": "Planning a team celebration, birthday surprise, or weekend hangout? Here is the exact mix of sweet and savory boxes everyone fights over first.",
+      "category": "Cake Guides",
+      "author": "Probakes Kitchen",
+      "publishedAt": "2026-12-10",
+      "readTimeMinutes": 3,
+      "url": "https://www.probakescreations.com.ng/blog/planning-office-treat-boxes-guide"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-shelf-life",
+      "question": "What is the shelf life of the cakes?",
+      "answer": "Our cakes are best enjoyed within 3 to 4 days when stored in an airtight box in the refrigerator. Bring them to room temperature 1 to 2 hours before serving for the softest crumb.",
+      "sortOrder": 1
+    },
+    {
+      "id": "faq-deposit",
+      "question": "Do you require a deposit?",
+      "answer": "Yes, all custom orders require a 50% deposit to lock in your date and source specialty ingredients. The remaining balance is due 24 hours before dispatch.",
+      "sortOrder": 2
+    },
+    {
+      "id": "faq-pickup",
+      "question": "Can I arrange my own pickup?",
+      "answer": "Yes! Choose Studio Pickup when confirming your order on WhatsApp. Please keep the cake flat in an air-conditioned vehicle for smooth transit.",
+      "sortOrder": 3
+    },
+    {
+      "id": "faq-same-day",
+      "question": "How fast is same-day delivery in Lagos?",
+      "answer": "Orders placed before 12:00 PM qualify for same-day afternoon or evening delivery across Lagos metropolis via our climate-controlled dispatch team.",
+      "sortOrder": 4
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "rev-1",
+      "text": "The purple and blush wedding cake stole the entire reception. Every single slice vanished in minutes.",
+      "author": "Adaeze O.",
+      "rating": 5,
+      "sortOrder": 1
+    },
+    {
+      "id": "rev-2",
+      "text": "Ordered jam donuts and meat pies at 9 AM for our office team in Victoria Island—arrived warm and fresh by lunchtime.",
+      "author": "Tunde A.",
+      "rating": 5,
+      "sortOrder": 2
+    },
+    {
+      "id": "rev-3",
+      "text": "I customized a two-tier birthday cake right from my phone and sent it to WhatsApp. The final cake matched my dream perfectly.",
+      "author": "Chidinma K.",
+      "rating": 5,
+      "sortOrder": 3
+    }
+  ],
+  "indexes": {
+    "llmsTxt": "https://www.probakescreations.com.ng/llms.txt",
+    "llmsFullTxt": "https://www.probakescreations.com.ng/llms-full.txt",
+    "sitemapXml": "https://www.probakescreations.com.ng/sitemap.xml",
+    "robotsTxt": "https://www.probakescreations.com.ng/robots.txt",
+    "catalogJson": "https://www.probakescreations.com.ng/catalog.json"
+  }
+}

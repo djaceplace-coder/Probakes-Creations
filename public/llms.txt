@@ -1,0 +1,32 @@
+# Probakes Creations
+
+> Probakes Creations bakes show-stopping wedding cakes, birthday cakes, corporate cakes, and fresh everyday treats in Lagos, Nigeria. Build your dream cake online, read our baking journal, and order directly on WhatsApp.
+
+## Quick Facts
+- **Website:** https://www.probakescreations.com.ng
+- **WhatsApp Orders:** https://wa.me/2348034130714 (+2348034130714)
+- **Email:** info@probakescreations.com.ng
+- **Service Area:** Lagos Metropolis & Nationwide Nigeria (Cold-Chain Freight)
+- **Same-Day Cutoff:** Order before 12:00 (12:00 PM) for same-day Lagos delivery
+- **Currency:** NGN (Nigerian Naira)
+- **Dietary Options:** Vegan Available, Gluten-Free Available, Eggless Sponge Available
+
+## Key Pages (Primary Sitelinks)
+- [Probakes Creations | Custom Cakes & Artisan Treats in Lagos](https://www.probakescreations.com.ng/): Bold, joyful custom cakes, freshly baked everyday treats, and an interactive cake builder in Lagos, Nigeria. Order directly on WhatsApp.
+- [Order Now | Cakes, Treats & Express WhatsApp Checkout](https://www.probakescreations.com.ng/order): Browse cakes and everyday treats, build your basket, and send your complete order straight to Probakes Creations on WhatsApp in seconds.
+- [Cake Gallery | 32 Custom Wedding, Birthday & Event Cakes](https://www.probakescreations.com.ng/gallery): Explore 32 handcrafted Wedding, Birthday, Corporate, and Baby Shower cakes by Probakes Creations. Customize any design or order a replica.
+- [Everyday Treats & Prices | Donuts, Meat Pies & Cupcakes](https://www.probakescreations.com.ng/treats): Order Fluffy Jam Donuts, Flaky Rich Meat Pies, Milky Donuts, Cupcakes, Small Chops Platters, Fruit Salad, and Sausage Rolls with live Naira prices.
+- [Custom Cake Builder | Design Your Cake Tier by Tier](https://www.probakescreations.com.ng/builder): Use our interactive Cake Builder to choose tiers, sponge flavors, fillings, toppers, cake inscription, and get an instant estimate sent to WhatsApp.
+- [Probakes Journal | Cake Guides, Recipes & Party Tips](https://www.probakescreations.com.ng/blog): Read cake sizing guides, Lagos wedding cake trends, flavor pairing secrets, and storage tips straight from the Probakes Creations kitchen.
+- [Flavors, Fillings & Dietary Options | Probakes Creations](https://www.probakescreations.com.ng/flavors): Discover our moist European-butter sponges, Valrhona dark ganache, berry compote, lemon curd, and vegan or gluten-free options.
+- [Delivery, Nationwide Shipping & FAQ | Probakes Creations](https://www.probakescreations.com.ng/delivery): Same-day climate-controlled cake delivery in Lagos (order before 12 PM), overnight cold-chain air freight across Nigeria, and care FAQs.
+
+## Blog & Cake Guides
+- [How to Choose the Right Wedding Cake Size & Tiers for Your Lagos Reception](https://www.probakescreations.com.ng/blog/how-to-choose-wedding-cake-tiers-lagos): A practical, stress-free sizing chart for Nigerian weddings—from intimate 80-guest gatherings to grand 400-guest ballrooms.
+- [Inside the Probakes Kitchen: Why Real Butter & Fresh Berries Change Everything](https://www.probakescreations.com.ng/blog/secret-behind-moist-sponge-cakes): A peek behind the whisk at how European butter, Madagascar vanilla pods, and roasted fruit compotes create our signature melt-in-your-mouth crumb.
+- [The Ultimate Office & Party Treat Box Checklist (Donuts, Meat Pies & Small Chops)](https://www.probakescreations.com.ng/blog/planning-office-treat-boxes-guide): Planning a team celebration, birthday surprise, or weekend hangout? Here is the exact mix of sweet and savory boxes everyone fights over first.
+
+## Machine-Readable Indexes
+- [Full Knowledge Base (Markdown)](https://www.probakescreations.com.ng/llms-full.txt)
+- [Structured Catalog (JSON)](https://www.probakescreations.com.ng/catalog.json)
+- [XML Sitemap](https://www.probakescreations.com.ng/sitemap.xml)

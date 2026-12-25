@@ -1,228 +1,354 @@
+import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { ArrowRight, ExternalLink, MapPin, MessageCircle, ShoppingBag, Star } from 'lucide-react';
 import Hero from '../components/Hero';
-import { motion, AnimatePresence } from 'motion/react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Clock, Star, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { CAKES } from '../data/cakes';
-
-function GalleryShuffle() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % CAKES.length);
-    }, 4000); // Shuffle every 4 seconds
-    return () => clearInterval(timer);
-  }, []);
-
-  const currentCake = CAKES[currentIndex];
-
-  return (
-    <div className="group relative overflow-hidden rounded-3xl aspect-square md:aspect-[4/3] bg-berry flex flex-col items-center justify-center p-8">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentCake.id}
-          initial={{ opacity: 0, scale: 1.1 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="absolute inset-0 bg-cover bg-center origin-center"
-          style={{ backgroundImage: `url(${currentCake.img})` }}
-        />
-      </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-t from-berry/90 via-berry/30 to-transparent" />
-      
-      <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-end text-buttercream z-10">
-        <h3 className="text-3xl md:text-5xl font-display mb-4">The Gallery</h3>
-        <p className="text-lg opacity-80 mb-8 max-w-sm">
-          Dynamic inspiration. Customize this exact {currentCake.type} cake or explore the full portfolio.
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-4">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/builder', { state: { baseCake: currentCake } });
-            }}
-            className="px-6 py-3 bg-buttercream text-berry rounded-full font-display text-lg flex items-center justify-center gap-2"
-          >
-            <Sparkles size={18} />
-            Customize & Order
-          </motion.button>
-          
-          <Link 
-            to="/gallery" 
-            className="px-6 py-3 bg-transparent border border-buttercream text-buttercream rounded-full font-display text-lg flex items-center justify-center hover:bg-buttercream/10 transition-colors"
-          >
-            View All
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Subcomponents for the Landing Page sections
-function SameDayPromise() {
-  const [timeLeft, setTimeLeft] = useState("");
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date();
-      const target = new Date();
-      target.setHours(12, 0, 0, 0);
-      if (now > target) {
-        target.setDate(target.getDate() + 1);
-      }
-      const diff = target.getTime() - now.getTime();
-      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const s = Math.floor((diff % (1000 * 60)) / 1000);
-      setTimeLeft(`${h.toString().padStart(2, '0')}h ${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s`);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  return (
-    <section className="py-24 px-6 bg-blush text-berry text-center">
-      <div className="max-w-4xl mx-auto">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <Clock className="w-12 h-12 mx-auto mb-6 opacity-80" />
-          <h2 className="text-4xl md:text-6xl font-display mb-6 tracking-tighter">
-            <span className="italic font-light">Order</span> Before 12PM. Celebrate Tonight.
-          </h2>
-          <div className="text-5xl md:text-7xl font-body font-light tabular-nums tracking-widest">{timeLeft}</div>
-          <p className="mt-6 text-lg opacity-80 uppercase tracking-widest mb-10">Until Same-Day Delivery Cutoff</p>
-          
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => {
-              const message = encodeURIComponent("Hi! I'm on your website and need a same-day delivery emergency cake. What flavors are available for immediate dispatch?");
-              window.open(`https://wa.me/2348034130714?text=${message}`, '_blank');
-            }}
-            className="px-8 py-4 bg-berry text-buttercream rounded-full font-display text-xl shadow-xl shadow-berry/20"
-          >
-            Request Emergency Cake
-          </motion.button>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function SectionLink({ to, title, description, image }: { to: string, title: string, description: string, image: string }) {
-  return (
-    <Link to={to} className="group block relative overflow-hidden rounded-3xl aspect-square md:aspect-[4/3] bg-buttercream/50">
-      <motion.div 
-        className="absolute inset-0 bg-cover bg-center origin-center transition-transform duration-1000 group-hover:scale-105"
-        style={{ backgroundImage: `url(${image})` }}
-      />
-      <div className="absolute inset-0 bg-berry/20 group-hover:bg-berry/40 transition-colors duration-500" />
-      
-      {/* Decorative SVG Piping on hover */}
-      <svg className="absolute inset-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <motion.rect 
-          x="2" y="2" width="96" height="96" rx="4"
-          fill="none" stroke="#FFF8F0" strokeWidth="1" strokeDasharray="4 4"
-          initial={{ pathLength: 0 }}
-          whileHover={{ pathLength: 1 }}
-          transition={{ duration: 1, ease: "easeInOut" }}
-        />
-      </svg>
-
-      <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-end text-buttercream">
-        <h3 className="text-3xl md:text-5xl font-display mb-4 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{title}</h3>
-        <p className="text-lg opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">{description}</p>
-        
-        <div className="absolute top-8 right-8 w-12 h-12 bg-buttercream text-berry rounded-full flex items-center justify-center transform scale-0 group-hover:scale-100 transition-transform duration-500 delay-200">
-          <ArrowRight className="w-5 h-5" />
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function Testimonials() {
-  const reviews = [
-    { text: "The most beautiful cake I have ever seen. Tasted even better.", author: "Sarah L." },
-    { text: "Ordered at 10 AM, delivered to my office by 4 PM. Unbelievable.", author: "Michael T." },
-    { text: "The interactive builder is so fun, and the result was identical!", author: "Jessica R." },
-  ];
-
-  return (
-    <section className="py-32 px-6 bg-buttercream text-berry overflow-hidden">
-      <div className="max-w-7xl mx-auto">
-        <h2 className="text-5xl md:text-7xl font-display mb-16 text-center">Sweet Words</h2>
-        <div className="flex flex-wrap md:flex-nowrap gap-6 md:gap-12">
-          {reviews.map((review, i) => (
-            <motion.div 
-              key={i}
-              initial={{ opacity: 0, scale: 0.8, y: 50 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 100, damping: 20, delay: i * 0.2 }}
-              className="w-full md:w-1/3 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl shadow-berry/5 relative"
-            >
-              <div className="absolute -top-6 -left-6 w-12 h-12 bg-berry text-blush rounded-full flex items-center justify-center">
-                <Star className="w-5 h-5 fill-current" />
-              </div>
-              <p className="text-xl md:text-2xl font-body leading-relaxed mb-8">"{review.text}"</p>
-              <p className="font-display tracking-widest uppercase text-sm opacity-60">— {review.author}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+import SafeImage from '../components/SafeImage';
+import { useCatalog } from '../context/CatalogContext';
+import { useCart } from '../context/CartContext';
+import { BRAND_ASSETS } from '../data/cakes';
+import { buildWhatsAppUrl, formatNaira } from '../lib/catalogService';
 
 export default function Home() {
+  const { treats, cakes, publishedBlogs, testimonials, siteConfig } = useCatalog();
+  const { addItem } = useCart();
+
+  const featuredTreats = treats.filter((t) => t.available).slice(0, 4);
+  const featuredCakes = cakes.filter((c) => c.featured).slice(0, 4);
+  const showcaseCakes = featuredCakes.length >= 4 ? featuredCakes : cakes.slice(0, 4);
+  const latestPosts = publishedBlogs.slice(0, 3);
+
+  const directWhatsApp = buildWhatsAppUrl(
+    siteConfig.whatsappNumber,
+    `Hi ${siteConfig.businessName}! I'd love to book a celebration cake or order fresh treats today.`,
+  );
+
   return (
-    <>
+    <div className="bg-white">
       <Hero />
-      <SameDayPromise />
-      
-      <section className="py-32 px-6 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          <div className="md:col-span-2">
-            <SectionLink 
-              to="/builder" 
-              title="The Cake Builder" 
-              description="Design your masterpiece tier by tier with our signature interactive experience."
-              image="https://images.unsplash.com/photo-1621303837174-89787a7d4729?q=80&w=1600"
-            />
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-royal mb-2">
+              Freshly Baked Daily
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-royal-deep">
+              Everyday <span className="font-calligraphy font-normal text-royal">Treats</span>
+            </h2>
           </div>
-          <GalleryShuffle />
-          <SectionLink 
-            to="/flavors" 
-            title="Flavors & Fillings" 
-            description="Discover what makes the inside just as special as the outside."
-            image="https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?q=80&w=800"
-          />
-          <div className="md:col-span-2">
-            <SectionLink 
-              to="/treats" 
-              title="Everyday Treats" 
-              description="Freshly baked goodness, from Fluffy Jam Donuts to Meat Pies."
-              image="https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <SectionLink 
-              to="/delivery" 
-              title="Diaspora & Nationwide" 
-              description="Not in Lagos? We've still got you covered with premium cold-chain delivery."
-              image="https://images.unsplash.com/photo-1625938146369-adc83368bda7?q=80&w=1600"
-            />
+          <Link
+            to="/treats"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:text-royal-dark transition-colors"
+          >
+            View full menu
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {featuredTreats.map((treat, idx) => (
+            <motion.article
+              key={treat.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              className="flex flex-col h-full rounded-2xl border border-plum-border bg-white overflow-hidden hover:border-royal/40 hover:shadow-lg hover:shadow-royal/5 transition-all"
+            >
+              <div className="aspect-[4/5] bg-orchid overflow-hidden">
+                <SafeImage
+                  src={treat.image}
+                  alt={treat.name}
+                  loading="eager"
+                  fetchPriority={idx < 2 ? 'high' : 'auto'}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-4 flex flex-col flex-1">
+                <p className="text-xs text-ink-muted">
+                  {treat.category || 'Treat Box'} · {treat.description}
+                </p>
+                <h3 className="font-display text-lg font-semibold text-royal-deep mt-1">
+                  {treat.name}
+                </h3>
+                <div className="mt-auto pt-4 flex items-center justify-between gap-2">
+                  <span className="text-base font-bold text-royal tabular-nums">
+                    {treat.priceLabel || formatNaira(treat.priceNgn)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem({
+                        id: `treat-${treat.id}`,
+                        kind: 'treat',
+                        name: treat.name,
+                        subtitle: treat.description,
+                        unitPriceNgn: treat.priceNgn,
+                        image: treat.image,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orchid text-royal font-semibold text-xs hover:bg-royal hover:text-white transition-colors"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    Add
+                  </button>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-orchid/70 border-y border-plum-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 rounded-3xl overflow-hidden aspect-[4/3] bg-white border border-plum-border shadow-lg shadow-royal/10">
+              <SafeImage
+                src={BRAND_ASSETS.builderStudio}
+                alt="Custom tiered cake prepared in the Probakes Creations studio"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="lg:col-span-6 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-royal">
+                Interactive Studio
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-royal-deep leading-tight">
+                Design your dream cake{' '}
+                <span className="font-calligraphy font-normal text-royal">tier by tier.</span>
+              </h2>
+              <p className="text-base text-ink-muted leading-relaxed">
+                Pick 1 to 3 tiers, pair our signature sponge flavors and fillings, add gold leaf,
+                royal purple drip glaze, fresh florals, and your exact board inscription—then send
+                the complete estimate straight to our bakers on WhatsApp.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  to="/builder"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-royal text-white font-semibold text-sm hover:bg-royal-dark transition-colors"
+                >
+                  Open Cake Builder
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/flavors"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-plum-border text-royal-deep font-semibold text-sm hover:bg-blush-pop transition-colors"
+                >
+                  Browse Flavors
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <Testimonials />
-    </>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-royal mb-2">
+              Handcrafted Portfolio
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-royal-deep">
+              Celebration <span className="font-calligraphy font-normal text-royal">Cakes</span>
+            </h2>
+          </div>
+          <Link
+            to="/gallery"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:text-royal-dark transition-colors"
+          >
+            Explore all {cakes.length} designs
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {showcaseCakes.map((cake) => (
+            <Link
+              key={cake.docId}
+              to="/gallery"
+              className="group flex flex-col rounded-2xl border border-plum-border bg-white overflow-hidden hover:border-royal/40 hover:shadow-lg hover:shadow-royal/5 transition-all"
+            >
+              <div className="aspect-[4/5] bg-orchid overflow-hidden">
+                <SafeImage
+                  src={cake.img}
+                  alt={`${cake.type} cake design #${cake.id}`}
+                  loading="eager"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-3.5 sm:p-4">
+                <p className="text-xs text-ink-muted">
+                  {cake.type} · {cake.tiers} {cake.tiers === 1 ? 'Tier' : 'Tiers'}
+                </p>
+                <h3 className="font-display text-base sm:text-lg font-semibold text-royal-deep mt-0.5 line-clamp-1">
+                  {cake.frosting}
+                </h3>
+                <p className="text-sm font-bold text-royal tabular-nums mt-2">
+                  From {formatNaira(cake.priceNgn || 35000 + (cake.tiers - 1) * 32000)}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {latestPosts.length > 0 && (
+        <section className="bg-blush-pop/60 border-y border-plum-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-royal mb-2">
+                  Probakes Journal
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-royal-deep">
+                  Stories, Guides &amp;{' '}
+                  <span className="font-calligraphy font-normal text-royal">Party Tips</span>
+                </h2>
+              </div>
+              <Link
+                to="/blog"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:text-royal-dark transition-colors"
+              >
+                Read the blog
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {latestPosts.map((post) => (
+                <Link
+                  key={post.id}
+                  to={`/blog/${post.slug}`}
+                  className="group flex flex-col h-full rounded-2xl bg-white border border-plum-border overflow-hidden hover:border-royal/40 hover:shadow-lg hover:shadow-royal/5 transition-all"
+                >
+                  <div className="aspect-[16/10] bg-orchid overflow-hidden">
+                    <SafeImage
+                      src={post.coverImage}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <p className="text-xs text-ink-muted">
+                      {post.category} · {post.readTimeMinutes} min read
+                    </p>
+                    <h3 className="font-display text-xl font-bold text-royal-deep mt-2 leading-snug group-hover:text-royal transition-colors line-clamp-2">
+                      {post.title}
+                    </h3>
+                    <p className="text-sm text-ink-muted mt-2 line-clamp-2 leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                    <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-royal">
+                      Read article
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {testimonials.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-royal mb-2">
+              Happy Celebrations
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-royal-deep">
+              Loved Across <span className="font-calligraphy font-normal text-royal">Lagos</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {testimonials.slice(0, 3).map((review) => (
+              <div
+                key={review.id}
+                className="rounded-2xl border border-plum-border bg-white p-6 flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-4">
+                  <div className="flex gap-1 text-frosting-deep" aria-label={`${review.rating} out of 5 stars`}>
+                    {Array.from({ length: review.rating }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm sm:text-base text-royal-deep leading-relaxed">
+                    “{review.text}”
+                  </p>
+                </div>
+                <p className="text-xs font-semibold text-royal">{review.author}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-14 rounded-3xl bg-gradient-to-r from-orchid via-blush-pop/70 to-orchid border border-plum-border px-6 py-8 sm:px-10 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-royal text-white flex items-center justify-center shrink-0">
+                <MapPin className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-royal">
+                  Find Our Lagos Bakehouse
+                </p>
+                <h3 className="font-display text-2xl font-bold text-royal-deep">
+                  Command Secondary School Road, Lagos · Open 24 Hours
+                </h3>
+                <p className="text-sm text-ink-muted">
+                  See how far you are from our shop, calculate your driving route, and preview your
+                  delivery zone live on Google Maps.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                to="/delivery#find-us"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-royal text-white font-semibold text-sm hover:bg-royal-dark transition-colors"
+              >
+                Check My Distance
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Probakes+Creations+Cakes+Command+Secondary+School+Road+Lagos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-plum-border text-royal-deep font-semibold text-sm hover:bg-blush-pop transition-colors"
+              >
+                <ExternalLink className="w-4 h-4 text-royal" />
+                Google Maps
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-3xl bg-royal-deep text-white px-6 py-10 sm:px-10 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center md:text-left">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold">
+                Have a birthday, wedding, or office treat day coming up?
+              </h3>
+              <p className="text-sm text-white/80">
+                Browse our Order Now menu or send your date directly to our bakers on WhatsApp.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 shrink-0">
+              <Link
+                to="/order"
+                className="px-6 py-3.5 rounded-xl bg-frosting text-royal-deep font-semibold text-sm hover:opacity-90 transition-opacity"
+              >
+                Start Your Order
+              </Link>
+              <a
+                href={directWhatsApp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                WhatsApp Us
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

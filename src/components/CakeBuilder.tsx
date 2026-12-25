@@ -1,316 +1,536 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import confetti from 'canvas-confetti';
-import { Check, Sparkles } from 'lucide-react';
-import { cn } from '../lib/utils';
-import { useLocation } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Check, MessageCircle, ShoppingBag, Sparkles } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
+import { useCart } from '../context/CartContext';
+import { BRAND_ASSETS, BUILDER_DETAILS } from '../data/cakes';
+import { buildWhatsAppUrl, formatNaira, logGuestOrderInquiry } from '../lib/catalogService';
 
-type Flavor = {
-  id: string;
-  name: string;
-  color: string;
-  accentColor: string;
-};
-
-const FLAVORS: Flavor[] = [
-  { id: 'vanilla', name: 'Vanilla Bean', color: '#FFF8F0', accentColor: '#E6DFD7' },
-  { id: 'strawberry', name: 'Strawberry Blush', color: '#F6DCD4', accentColor: '#E5C5BC' },
-  { id: 'berry', name: 'Wild Berry', color: '#8E2C4B', accentColor: '#75203C' },
-  { id: 'chocolate', name: 'Rich Cacao', color: '#5A3A31', accentColor: '#4A2E26' },
-  { id: 'matcha', name: 'Kyoto Matcha', color: '#C3D3A6', accentColor: '#ABC088' },
-];
-
-const DETAILS = [
-  { id: 'gold', name: '24k Gold Flakes' },
-  { id: 'acrylic', name: 'Custom Acrylic Topper' },
-  { id: 'floral', name: 'Fresh Floral Arrangement' },
+const SIZE_OPTIONS = [
+  { id: '6in', label: '6" Petite', serves: '10–14 slices', addNgn: 0 },
+  { id: '8in', label: '8" Classic', serves: '18–24 slices', addNgn: 14000 },
+  { id: '10in', label: '10" Celebration', serves: '28–36 slices', addNgn: 28000 },
 ];
 
 export default function CakeBuilder() {
-  const location = useLocation();
-  const baseCake = location.state?.baseCake;
+  const [searchParams] = useSearchParams();
+  const baseCakeRef = searchParams.get('base') || '';
+  const initialTiers = Math.min(3, Math.max(1, Number(searchParams.get('tiers')) || 2));
 
-  const [tiers, setTiers] = useState<number>(baseCake?.tiers || 2);
-  const [flavorConfigs, setFlavorConfigs] = useState<Flavor[]>([
-    FLAVORS[1],
-    FLAVORS[0],
-    FLAVORS[2],
-  ]);
-  const [selectedDetails, setSelectedDetails] = useState<string[]>([]);
+  const { spongeFlavors, fillingFlavors, siteConfig } = useCatalog();
+  const { addItem } = useCart();
 
-  const updateTierFlavor = (tierIndex: number, flavor: Flavor) => {
-    const newConfigs = [...flavorConfigs];
-    newConfigs[tierIndex] = flavor;
-    setFlavorConfigs(newConfigs);
-  };
+  const [tiers, setTiers] = useState<number>(initialTiers);
+  const [sizeId, setSizeId] = useState<string>('8in');
+  const [selectedSpongeId, setSelectedSpongeId] = useState<string>(
+    spongeFlavors[0]?.id || 'vanilla',
+  );
+  const [selectedFillingId, setSelectedFillingId] = useState<string>(
+    fillingFlavors[0]?.id || 'dark-ganache',
+  );
+  const [frostingColor, setFrostingColor] = useState<string>('#FFF0FC');
+  const [selectedExtras, setSelectedExtras] = useState<string[]>(['drip']);
+  const [inscription, setInscription] = useState<string>('Happy Birthday!');
+  const [eventDate, setEventDate] = useState<string>('');
+  const [sentNotice, setSentNotice] = useState<boolean>(false);
 
-  const toggleDetail = (detailId: string) => {
-    setSelectedDetails(prev => 
-      prev.includes(detailId) ? prev.filter(id => id !== detailId) : [...prev, detailId]
+  const activeSponge =
+    spongeFlavors.find((f) => f.id === selectedSpongeId) || spongeFlavors[0];
+  const activeFilling =
+    fillingFlavors.find((f) => f.id === selectedFillingId) || fillingFlavors[0];
+  const activeSize =
+    SIZE_OPTIONS.find((s) => s.id === sizeId) || SIZE_OPTIONS[1];
+
+  const frostingSwatches = [
+    { name: 'Blush Frosting', hex: '#FFF0FC' },
+    { name: 'Vanilla Silk', hex: '#FFFDF7' },
+    { name: 'Frosting Pink', hex: '#FF8EF5' },
+    { name: 'Royal Lilac', hex: '#D8A8FF' },
+    { name: 'Royal Purple', hex: '#8A00C2' },
+    { name: 'Rich Cocoa', hex: '#5A3428' },
+  ];
+
+  const toggleExtra = (id: string) => {
+    setSelectedExtras((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
-  const handleOrder = () => {
-    const duration = 3000;
-    const end = Date.now() + duration;
+  const estimatedPriceNgn = useMemo(() => {
+    const base = 32000 + (tiers - 1) * 32000 + activeSize.addNgn;
+    const extrasCost = selectedExtras.reduce((sum, id) => {
+      const found = BUILDER_DETAILS.find((d) => d.id === id);
+      return sum + (found?.priceNgn || 0);
+    }, 0);
+    return base + extrasCost;
+  }, [tiers, activeSize, selectedExtras]);
 
-    const frame = () => {
-      confetti({
-        particleCount: 5,
-        angle: 60,
-        spread: 55,
-        origin: { x: 0 },
-        colors: ['#F6DCD4', '#FFF8F0', '#8E2C4B'],
-      });
-      confetti({
-        particleCount: 5,
-        angle: 120,
-        spread: 55,
-        origin: { x: 1 },
-        colors: ['#F6DCD4', '#FFF8F0', '#8E2C4B'],
-      });
+  const extrasLabels = selectedExtras
+    .map((id) => BUILDER_DETAILS.find((d) => d.id === id)?.name)
+    .filter((v): v is string => Boolean(v));
 
-      if (Date.now() < end) {
-        requestAnimationFrame(frame);
-      }
-    };
-    frame();
+  const specSummary = `${tiers} Tier(s) · ${activeSize.label} (${activeSize.serves}) · ${activeSponge?.name || 'Vanilla'} Sponge · ${activeFilling?.name || 'Ganache'} Filling${extrasLabels.length ? ` · Extras: ${extrasLabels.join(', ')}` : ''}${inscription.trim() ? ` · Inscription: "${inscription.trim()}"` : ''}${baseCakeRef ? ` · Inspired by ${baseCakeRef}` : ''}`;
 
-    const orderDetails = Array.from({ length: tiers })
-      .map((_, i) => `${tiers - i} (Bottom-up): ${flavorConfigs[tiers - 1 - i].name}`)
-      .join(', ');
-    
-    const detailsString = selectedDetails.length > 0 
-      ? selectedDetails.map(id => DETAILS.find(d => d.id === id)?.name).join(', ')
-      : 'None';
-    
-    const message = encodeURIComponent(`Hi Probakes, I just designed a cake on your website builder! Here are the specs: 
-- Size: ${tiers} Tier${tiers > 1 ? 's' : ''}
-- Flavor: ${orderDetails}
-- Colors: As per flavors selected
-- Extras: ${detailsString}.
-${baseCake ? `- Base Inspiration: Gallery Cake #${baseCake.id} (${baseCake.type})` : ''} 
-Can we confirm this order for an upcoming date?`);
-    const whatsappUrl = `https://wa.me/2348034130714?text=${message}`;
+  const whatsappMessage = `Hi ${siteConfig.businessName}! I designed a custom cake in the Builder:\n\n• Structure: ${tiers} Tier(s) — ${activeSize.label} (${activeSize.serves})\n• Sponge Flavor: ${activeSponge?.name || 'Vanilla'}\n• Filling: ${activeFilling?.name || 'Classic'}\n• Frosting Tone: ${frostingSwatches.find((s) => s.hex === frostingColor)?.name || frostingColor}\n• Extras: ${extrasLabels.length ? extrasLabels.join(', ') : 'None'}\n• Board Inscription: ${inscription.trim() || 'None'}${eventDate ? `\n• Event Date: ${eventDate}` : ''}${baseCakeRef ? `\n• Reference Design: ${baseCakeRef}` : ''}\n\nEstimated Total: ${formatNaira(estimatedPriceNgn)}\nPlease confirm availability and quote!`;
 
-    setTimeout(() => {
-      window.open(whatsappUrl, '_blank');
-    }, 800);
+  const whatsappUrl = buildWhatsAppUrl(siteConfig.whatsappNumber, whatsappMessage);
+
+  const handleAddToBag = () => {
+    addItem({
+      id: `custom-${tiers}-${sizeId}-${selectedSpongeId}-${selectedFillingId}-${selectedExtras.join('')}`,
+      kind: 'custom_cake',
+      name: `Custom ${tiers}-Tier Cake`,
+      subtitle: `${activeSize.label} · ${activeSponge?.name || 'Vanilla'} & ${activeFilling?.name || 'Ganache'}`,
+      unitPriceNgn: estimatedPriceNgn,
+      image: BRAND_ASSETS.builderStudio,
+    });
   };
 
+  const handleSendWhatsApp = () => {
+    void logGuestOrderInquiry({
+      kind: 'custom_cake',
+      itemName: `Custom ${tiers}-Tier ${activeSponge?.name || ''} Cake`,
+      summary: specSummary,
+      tiers,
+      quantityLabel: activeSize.serves,
+      priceNgn: estimatedPriceNgn,
+      deliveryDate: eventDate || undefined,
+      baseCakeRef: baseCakeRef || undefined,
+    });
+    setSentNotice(true);
+    setTimeout(() => setSentNotice(false), 5000);
+  };
+
+  const hasDrip = selectedExtras.includes('drip');
+  const hasGold = selectedExtras.includes('gold');
+  const hasAcrylic = selectedExtras.includes('acrylic');
+  const hasFloral = selectedExtras.includes('floral');
+
+  const isDarkFrosting = frostingColor === '#8A00C2' || frostingColor === '#5A3428';
+  const dripColor = frostingColor === '#8A00C2' ? '#FF55F0' : '#8A00C2';
+
   return (
-    <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-start">
-      
-      {/* Visual Cake Representation */}
-      <div className="w-full lg:w-1/2 flex flex-col gap-8">
-        
-        {baseCake && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full bg-buttercream rounded-3xl p-6 flex gap-6 items-center shadow-lg border border-berry/10"
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* Live Interactive Cake Preview */}
+      <div className="lg:col-span-5 lg:sticky lg:top-24 rounded-3xl border border-plum-border bg-gradient-to-b from-orchid/80 via-blush-pop/40 to-white p-6 sm:p-8 flex flex-col items-center">
+        <div className="w-full flex items-center justify-between text-xs font-medium text-ink-muted mb-4">
+          <span>Live Preview</span>
+          <span>{tiers} {tiers === 1 ? 'Tier' : 'Tiers'} · {activeSize.serves}</span>
+        </div>
+
+        <div className="w-full max-w-[320px] aspect-square flex items-center justify-center">
+          <svg
+            viewBox="0 0 320 320"
+            className="w-full h-full drop-shadow-xl"
+            role="img"
+            aria-label={`Custom ${tiers}-tier cake preview with ${activeSponge?.name || 'vanilla'} sponge`}
           >
-            <div 
-              className="w-24 h-24 rounded-2xl bg-cover bg-center shadow-md flex-shrink-0"
-              style={{ backgroundImage: `url(${baseCake.img})` }}
-            />
+            {/* Acrylic Topper */}
+            {hasAcrylic && (
+              <g transform="translate(160, 42)">
+                <rect x="-1.5" y="18" width="3" height="58" rx="1.5" fill="#C714B8" />
+                <text
+                  x="0"
+                  y="14"
+                  textAnchor="middle"
+                  fill="#8A00C2"
+                  fontFamily="Playfair Display, Georgia, serif"
+                  fontStyle="italic"
+                  fontWeight="700"
+                  fontSize="18"
+                >
+                  Celebrate!
+                </text>
+              </g>
+            )}
+
+            {/* Tier 3 (Top) */}
+            {tiers >= 3 && (
+              <g>
+                <rect
+                  x="112"
+                  y="78"
+                  width="96"
+                  height="52"
+                  rx="10"
+                  fill={frostingColor}
+                  stroke={isDarkFrosting ? '#35094A' : '#E8D5F7'}
+                  strokeWidth="2"
+                />
+                <rect
+                  x="112"
+                  y="100"
+                  width="96"
+                  height="7"
+                  fill={activeSponge?.color || '#FFFDF7'}
+                  opacity="0.45"
+                />
+                {hasDrip && (
+                  <path
+                    d="M112 88 Q122 104 130 90 Q140 112 150 92 Q160 106 170 90 Q180 110 190 92 Q199 102 208 88 L208 78 Q160 72 112 78 Z"
+                    fill={dripColor}
+                  />
+                )}
+                {hasGold && (
+                  <g fill="#F5B82E">
+                    <circle cx="132" cy="116" r="2.8" />
+                    <circle cx="152" cy="108" r="2.2" />
+                    <circle cx="176" cy="118" r="3" />
+                    <circle cx="192" cy="104" r="2" />
+                  </g>
+                )}
+              </g>
+            )}
+
+            {/* Tier 2 (Middle) */}
+            {tiers >= 2 && (
+              <g>
+                <rect
+                  x="84"
+                  y={tiers === 3 ? 128 : 114}
+                  width="152"
+                  height="64"
+                  rx="12"
+                  fill={frostingColor}
+                  stroke={isDarkFrosting ? '#35094A' : '#E8D5F7'}
+                  strokeWidth="2"
+                />
+                <rect
+                  x="84"
+                  y={tiers === 3 ? 156 : 142}
+                  width="152"
+                  height="8"
+                  fill={activeFilling?.color || '#8A00C2'}
+                  opacity="0.35"
+                />
+                {hasDrip && (
+                  <path
+                    d={`M84 ${tiers === 3 ? 138 : 124} Q98 ${tiers === 3 ? 158 : 144} 112 ${tiers === 3 ? 140 : 126} Q128 ${tiers === 3 ? 168 : 154} 142 ${tiers === 3 ? 140 : 126} Q160 ${tiers === 3 ? 160 : 146} 178 ${tiers === 3 ? 140 : 126} Q194 ${tiers === 3 ? 166 : 152} 210 ${tiers === 3 ? 140 : 126} Q224 ${tiers === 3 ? 156 : 142} 236 ${tiers === 3 ? 138 : 124} L236 ${tiers === 3 ? 128 : 114} Q160 ${tiers === 3 ? 122 : 108} 84 ${tiers === 3 ? 128 : 114} Z`}
+                    fill={dripColor}
+                  />
+                )}
+                {hasGold && (
+                  <g fill="#F5B82E">
+                    <circle cx="106" cy={tiers === 3 ? 172 : 158} r="3" />
+                    <circle cx="136" cy={tiers === 3 ? 164 : 150} r="2.4" />
+                    <circle cx="182" cy={tiers === 3 ? 174 : 160} r="3.2" />
+                    <circle cx="212" cy={tiers === 3 ? 162 : 148} r="2.5" />
+                  </g>
+                )}
+              </g>
+            )}
+
+            {/* Tier 1 (Bottom) */}
+            <g>
+              <rect
+                x="56"
+                y={tiers === 3 ? 190 : tiers === 2 ? 176 : 152}
+                width="208"
+                height="78"
+                rx="14"
+                fill={frostingColor}
+                stroke={isDarkFrosting ? '#35094A' : '#E8D5F7'}
+                strokeWidth="2"
+              />
+              <rect
+                x="56"
+                y={tiers === 3 ? 226 : tiers === 2 ? 212 : 188}
+                width="208"
+                height="10"
+                fill={activeSponge?.color || '#FFFDF7'}
+                opacity="0.4"
+              />
+              {hasDrip && (
+                <path
+                  d={`M56 ${tiers === 3 ? 202 : tiers === 2 ? 188 : 164} Q74 ${tiers === 3 ? 228 : tiers === 2 ? 214 : 190} 92 ${tiers === 3 ? 204 : tiers === 2 ? 190 : 166} Q116 ${tiers === 3 ? 236 : tiers === 2 ? 222 : 198} 138 ${tiers === 3 ? 206 : tiers === 2 ? 192 : 168} Q160 ${tiers === 3 ? 226 : tiers === 2 ? 212 : 188} 184 ${tiers === 3 ? 206 : tiers === 2 ? 192 : 168} Q206 ${tiers === 3 ? 234 : tiers === 2 ? 220 : 196} 228 ${tiers === 3 ? 204 : tiers === 2 ? 190 : 166} Q246 ${tiers === 3 ? 222 : tiers === 2 ? 208 : 184} 264 ${tiers === 3 ? 202 : tiers === 2 ? 188 : 164} L264 ${tiers === 3 ? 190 : tiers === 2 ? 176 : 152} Q160 ${tiers === 3 ? 184 : tiers === 2 ? 170 : 146} 56 ${tiers === 3 ? 190 : tiers === 2 ? 176 : 152} Z`}
+                  fill={dripColor}
+                />
+              )}
+              {hasGold && (
+                <g fill="#F5B82E">
+                  <circle cx="88" cy={tiers === 3 ? 248 : tiers === 2 ? 234 : 210} r="3.4" />
+                  <circle cx="124" cy={tiers === 3 ? 236 : tiers === 2 ? 222 : 198} r="2.6" />
+                  <circle cx="164" cy={tiers === 3 ? 250 : tiers === 2 ? 236 : 212} r="3" />
+                  <circle cx="204" cy={tiers === 3 ? 238 : tiers === 2 ? 224 : 200} r="3.5" />
+                  <circle cx="238" cy={tiers === 3 ? 248 : tiers === 2 ? 234 : 210} r="2.5" />
+                </g>
+              )}
+              {hasFloral && (
+                <g>
+                  <circle cx="82" cy={tiers === 3 ? 190 : tiers === 2 ? 176 : 152} r="10" fill="#FF55F0" />
+                  <circle cx="96" cy={tiers === 3 ? 184 : tiers === 2 ? 170 : 146} r="8" fill="#8A00C2" />
+                  <circle cx="70" cy={tiers === 3 ? 196 : tiers === 2 ? 182 : 158} r="7" fill="#FFCCF9" />
+                  <circle cx="238" cy={tiers === 3 ? 258 : tiers === 2 ? 244 : 220} r="9" fill="#FF55F0" />
+                  <circle cx="252" cy={tiers === 3 ? 252 : tiers === 2 ? 238 : 214} r="7" fill="#8A00C2" />
+                </g>
+              )}
+            </g>
+
+            {/* Cake Board & Inscription */}
+            <ellipse cx="160" cy="272" rx="134" ry="20" fill="#FFFFFF" stroke="#E8D5F7" strokeWidth="2.5" />
+            <text
+              x="160"
+              y="277"
+              textAnchor="middle"
+              fill="#680094"
+              fontFamily="Playfair Display, Georgia, serif"
+              fontStyle="italic"
+              fontSize="12.5"
+              fontWeight="600"
+            >
+              {(inscription || '').slice(0, 26)}
+            </text>
+          </svg>
+        </div>
+
+        <div className="w-full mt-4 pt-5 border-t border-plum-border space-y-4">
+          <div className="flex items-end justify-between">
             <div>
-              <p className="text-xs font-display tracking-widest uppercase text-berry/60 mb-1">Base Inspiration</p>
-              <p className="text-xl font-display text-berry">Masterpiece #{baseCake.id}</p>
-              <p className="text-sm font-body text-berry/80">{baseCake.type} Collection</p>
+              <p className="text-xs text-ink-muted">Estimated Total</p>
+              <p className="font-display text-3xl font-bold text-royal-deep tabular-nums">
+                {formatNaira(estimatedPriceNgn)}
+              </p>
             </div>
-          </motion.div>
+            <p className="text-xs text-ink-muted text-right max-w-[140px]">
+              Final quote confirmed on WhatsApp
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleSendWhatsApp}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-royal text-white font-semibold text-sm hover:bg-royal-dark transition-colors shadow-md shadow-royal/20"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Send Specs to WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={handleAddToBag}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-white border border-plum-border text-royal-deep font-semibold text-sm hover:bg-blush-pop transition-colors"
+            >
+              <ShoppingBag className="w-4 h-4 text-royal" />
+              Add Custom Cake to Bag
+            </button>
+          </div>
+          {sentNotice && (
+            <p className="text-xs font-medium text-royal text-center">
+              Specs opened in WhatsApp! We&apos;ll confirm your slot shortly.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Step-by-Step Controls */}
+      <div className="lg:col-span-7 space-y-8">
+        {baseCakeRef && (
+          <div className="rounded-2xl bg-blush-pop border border-plum-border px-5 py-3.5 text-sm text-royal-deep flex items-center gap-2.5">
+            <Sparkles className="w-4 h-4 text-royal shrink-0" />
+            <span>Customizing based on gallery design <strong>{baseCakeRef}</strong>.</span>
+          </div>
         )}
 
-        <div className="flex items-end justify-center h-[500px] relative">
-          <div className="absolute bottom-0 w-64 h-4 bg-black/10 rounded-full blur-sm" />
-        <div className="absolute bottom-2 w-80 h-3 bg-white/40 rounded-full border border-black/5" />
-        
-        <div className="relative flex flex-col items-center justify-end pb-4 w-full h-full z-10">
-          <AnimatePresence>
-            {Array.from({ length: tiers }).map((_, i) => {
-              // We render bottom-up, so index 0 is bottom tier.
-              // Actually DOM flows top down. So we map from top to bottom.
-              // Top tier is index `tiers - 1 - i` in the reversed visual order.
-              const tierIndex = tiers - 1 - i;
-              const flavor = flavorConfigs[tierIndex];
-              
-              // Width decreases as we go up.
-              // Bottom tier (0): 240px, Middle (1): 180px, Top (2): 120px
-              const baseWidth = 240;
-              const width = baseWidth - (tierIndex * 60);
-              const height = 100;
-
-              return (
-                <motion.div
-                  key={`tier-${tierIndex}`}
-                  initial={{ y: -50, opacity: 0, scale: 0.9 }}
-                  animate={{ y: 0, opacity: 1, scale: 1 }}
-                  exit={{ y: 50, opacity: 0, scale: 0.8 }}
-                  transition={{ 
-                    type: "spring",
-                    stiffness: 200,
-                    damping: 15,
-                    delay: i * 0.1 
-                  }}
-                  className="relative flex items-center justify-center -mb-2"
-                  style={{ zIndex: 10 - tierIndex }}
-                >
-                  <svg 
-                    width={width} 
-                    height={height + 20} 
-                    viewBox={`0 0 ${width} ${height + 20}`} 
-                    fill="none" 
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    {/* Cake Body */}
-                    <path 
-                      d={`M0 20 C 0 5, ${width} 5, ${width} 20 V ${height} C ${width} ${height + 15}, 0 ${height + 15}, 0 ${height} Z`} 
-                      fill={flavor.color} 
-                      stroke={flavor.accentColor}
-                      strokeWidth="2"
-                    />
-                    {/* Top Surface */}
-                    <ellipse 
-                      cx={width / 2} 
-                      cy="20" 
-                      rx={width / 2} 
-                      ry="15" 
-                      fill={flavor.color} 
-                      stroke={flavor.accentColor}
-                      strokeWidth="2"
-                    />
-                    
-                    {/* Icing Drips */}
-                    <path
-                      d={`M0 20 Q 15 40 30 20 Q 45 35 60 20 Q ${width/2} 45 ${width - 60} 20 Q ${width - 30} 35 ${width - 15} 20 Q ${width} 35 ${width} 20`}
-                      fill={flavor.accentColor}
-                      opacity="0.3"
-                    />
-                  </svg>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-        </div>
-      </div>
-
-      {/* Builder Controls */}
-      <div className="w-full lg:w-1/2 flex flex-col space-y-12">
-        <div>
-          <h2 className="text-5xl font-display text-berry mb-4">Craft Your Masterpiece</h2>
-          <p className="text-lg font-body text-berry/70">
-            Select your tiers, blend your favorite flavors, and watch your creation come to life.
-          </p>
-        </div>
-
-        {/* Tier Selection */}
-        <div className="space-y-4">
-          <h3 className="font-display text-xl text-berry uppercase tracking-widest text-sm">Number of Tiers</h3>
-          <div className="flex gap-4">
-            {[1, 2, 3].map((num) => (
-              <motion.button
-                key={`tier-btn-${num}`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.9, transition: { type: 'spring', stiffness: 400, damping: 10 } }}
-                onClick={() => setTiers(num)}
-                className={cn(
-                  "w-16 h-16 rounded-2xl flex items-center justify-center font-display text-2xl border-2 transition-colors",
-                  tiers === num 
-                    ? "bg-berry text-buttercream border-berry" 
-                    : "bg-transparent text-berry border-berry/20 hover:border-berry/50"
-                )}
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-bold text-royal-deep">1. Choose Tiers &amp; Size</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {[1, 2, 3].map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTiers(t)}
+                className={`py-3.5 px-4 rounded-2xl border text-center transition-all ${
+                  tiers === t
+                    ? 'bg-royal border-royal text-white shadow-md shadow-royal/20'
+                    : 'bg-white border-plum-border text-royal-deep hover:border-royal/40'
+                }`}
               >
-                {num}
-              </motion.button>
+                <p className="font-display text-xl font-bold">{t}</p>
+                <p className={`text-xs ${tiers === t ? 'text-white/85' : 'text-ink-muted'}`}>
+                  {t === 1 ? 'Single Tier' : `${t} Tiers`}
+                </p>
+              </button>
             ))}
           </div>
-        </div>
 
-        {/* Flavor Selection Per Tier */}
-        <div className="space-y-8">
-          {Array.from({ length: tiers }).map((_, i) => {
-            const tierIndex = tiers - 1 - i;
-            return (
-              <div key={`flavor-select-${tierIndex}`} className="space-y-4">
-                <h3 className="font-display text-xl text-berry uppercase tracking-widest text-sm">
-                  {tiers === 1 ? 'Cake Flavor' : `Tier ${tierIndex + 1} Flavor`}
-                </h3>
-                <div className="flex flex-wrap gap-3">
-                  {FLAVORS.map((flavor) => {
-                    const isSelected = flavorConfigs[tierIndex].id === flavor.id;
-                    return (
-                      <motion.button
-                        key={flavor.id}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.9, transition: { type: 'spring', stiffness: 400, damping: 10 } }}
-                        onClick={() => updateTierFlavor(tierIndex, flavor)}
-                        className={cn(
-                          "px-4 py-2 rounded-full border-2 flex items-center gap-2 font-body text-sm font-medium transition-all",
-                          isSelected
-                            ? "border-berry shadow-sm"
-                            : "border-transparent hover:border-berry/20"
-                        )}
-                        style={{
-                          backgroundColor: flavor.color,
-                          color: flavor.id === 'chocolate' || flavor.id === 'berry' ? '#FFF8F0' : '#8E2C4B',
-                        }}
-                      >
-                        {isSelected && <Check size={14} />}
-                        {flavor.name}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            {SIZE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSizeId(opt.id)}
+                className={`p-3.5 rounded-2xl border text-left transition-all ${
+                  sizeId === opt.id
+                    ? 'bg-blush-pop border-royal text-royal-deep'
+                    : 'bg-white border-plum-border text-ink-muted hover:border-royal/40'
+                }`}
+              >
+                <p className="text-sm font-semibold text-royal-deep">{opt.label}</p>
+                <p className="text-xs mt-0.5">{opt.serves}</p>
+                {opt.addNgn > 0 && (
+                  <p className="text-xs font-semibold text-royal mt-1 tabular-nums">
+                    +{formatNaira(opt.addNgn)}
+                  </p>
+                )}
+              </button>
+            ))}
+          </div>
+        </section>
 
-        {/* Details & Toppers Selection */}
-        <div className="space-y-4">
-          <h3 className="font-display text-xl text-berry uppercase tracking-widest text-sm">Toppers & Details</h3>
-          <div className="flex flex-col gap-3">
-            {DETAILS.map(detail => {
-              const isSelected = selectedDetails.includes(detail.id);
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-bold text-royal-deep">2. Sponge Flavor</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {spongeFlavors.map((flavor) => {
+              const selected = flavor.id === activeSponge?.id;
               return (
-                <motion.button
-                  key={detail.id}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => toggleDetail(detail.id)}
-                  className={cn(
-                    "w-full px-6 py-4 rounded-2xl border-2 flex items-center justify-between font-body text-sm font-medium transition-all",
-                    isSelected
-                      ? "border-berry bg-berry/5 text-berry shadow-sm"
-                      : "border-transparent bg-white hover:border-berry/20 text-berry/80"
-                  )}
+                <button
+                  key={flavor.id}
+                  type="button"
+                  onClick={() => setSelectedSpongeId(flavor.id)}
+                  className={`p-3.5 rounded-2xl border flex items-start gap-3 text-left transition-all ${
+                    selected
+                      ? 'bg-blush-pop border-royal'
+                      : 'bg-white border-plum-border hover:border-royal/40'
+                  }`}
                 >
-                  {detail.name}
-                  <div className={cn("w-6 h-6 rounded-full border flex items-center justify-center transition-colors", isSelected ? "bg-berry border-berry text-white" : "border-berry/30")}>
-                    {isSelected && <Check size={14} />}
+                  <span
+                    className="w-9 h-9 rounded-full border border-plum-border shrink-0"
+                    style={{ backgroundColor: flavor.color }}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-royal-deep flex items-center gap-1.5">
+                      {flavor.name}
+                      {selected && <Check className="w-3.5 h-3.5 text-royal" />}
+                    </p>
+                    <p className="text-xs text-ink-muted line-clamp-2 mt-0.5">
+                      {flavor.description}
+                    </p>
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* Checkout Button */}
-        <div className="pt-8">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.95, transition: { type: 'spring', stiffness: 400, damping: 10 } }}
-            onClick={handleOrder}
-            className="w-full py-5 px-8 bg-berry text-blush rounded-2xl font-display text-2xl relative overflow-hidden group shadow-lg shadow-berry/20"
-          >
-            <span className="relative z-10">Calculate Estimate</span>
-            <div className="absolute inset-0 bg-white/20 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-          </motion.button>
-        </div>
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-bold text-royal-deep">3. Filling &amp; Frosting Tone</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {fillingFlavors.map((filling) => {
+              const selected = filling.id === activeFilling?.id;
+              return (
+                <button
+                  key={filling.id}
+                  type="button"
+                  onClick={() => setSelectedFillingId(filling.id)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    selected
+                      ? 'bg-blush-pop border-royal'
+                      : 'bg-white border-plum-border hover:border-royal/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span
+                      className="w-4 h-4 rounded-full border border-plum-border"
+                      style={{ backgroundColor: filling.color }}
+                    />
+                    <span className="text-sm font-semibold text-royal-deep">{filling.name}</span>
+                  </div>
+                  <p className="text-xs text-ink-muted line-clamp-2">{filling.description}</p>
+                </button>
+              );
+            })}
+          </div>
 
+          <div className="flex flex-wrap gap-2.5 pt-2">
+            {frostingSwatches.map((swatch) => (
+              <button
+                key={swatch.hex}
+                type="button"
+                onClick={() => setFrostingColor(swatch.hex)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold transition-all ${
+                  frostingColor === swatch.hex
+                    ? 'border-royal bg-orchid text-royal-deep shadow-xs'
+                    : 'border-plum-border bg-white text-ink-muted hover:border-royal/40'
+                }`}
+              >
+                <span
+                  className="w-4 h-4 rounded-full border border-black/10"
+                  style={{ backgroundColor: swatch.hex }}
+                />
+                {swatch.name}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-bold text-royal-deep">4. Luxury Toppers &amp; Finishes</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {BUILDER_DETAILS.map((extra) => {
+              const checked = selectedExtras.includes(extra.id);
+              return (
+                <button
+                  key={extra.id}
+                  type="button"
+                  onClick={() => toggleExtra(extra.id)}
+                  className={`p-4 rounded-2xl border flex items-center justify-between text-left transition-all ${
+                    checked
+                      ? 'bg-blush-pop border-royal text-royal-deep'
+                      : 'bg-white border-plum-border text-ink-muted hover:border-royal/40'
+                  }`}
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-royal-deep">{extra.name}</p>
+                    <p className="text-xs text-royal font-semibold tabular-nums mt-0.5">
+                      +{formatNaira(extra.priceNgn)}
+                    </p>
+                  </div>
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center border ${
+                      checked
+                        ? 'bg-royal border-royal text-white'
+                        : 'border-plum-border bg-white'
+                    }`}
+                  >
+                    {checked && <Check className="w-3.5 h-3.5" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="cake-inscription" className="block text-sm font-semibold text-royal-deep mb-1.5">
+              5. Cake Board Inscription
+            </label>
+            <input
+              id="cake-inscription"
+              type="text"
+              maxLength={32}
+              value={inscription}
+              onChange={(e) => setInscription(e.target.value)}
+              placeholder="Happy Birthday Zara!"
+              className="w-full px-4 py-3 rounded-xl border border-plum-border bg-white text-sm text-ink focus:outline-none focus:border-royal"
+            />
+          </div>
+          <div>
+            <label htmlFor="cake-event-date" className="block text-sm font-semibold text-royal-deep mb-1.5">
+              Preferred Celebration Date
+            </label>
+            <input
+              id="cake-event-date"
+              type="date"
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-plum-border bg-white text-sm text-ink focus:outline-none focus:border-royal"
+            />
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }
