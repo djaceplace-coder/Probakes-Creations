@@ -55,6 +55,12 @@ export interface BlogBlock {
   caption?: string;
 }
 
+export interface BlogGalleryImage {
+  id: string;
+  url: string;
+  caption?: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -71,7 +77,41 @@ export interface BlogPost {
   seoDescription?: string;
   ctaLabel?: string;
   ctaLink?: string;
+  postKind?: 'article' | 'event';
+  eventDate?: string;
+  eventLocation?: string;
+  eventHighlights?: string;
+  gallery?: BlogGalleryImage[];
   blocks: BlogBlock[];
+}
+
+export type SectionTargetPage =
+  | 'home'
+  | 'order'
+  | 'treats'
+  | 'gallery'
+  | 'builder'
+  | 'flavors'
+  | 'delivery'
+  | 'blog';
+
+export type SectionLayout = 'highlight' | 'cards' | 'banner' | 'split';
+export type SectionTheme = 'white' | 'orchid' | 'blush' | 'royal';
+
+export interface CustomSection {
+  id: string;
+  targetPage: SectionTargetPage;
+  layout: SectionLayout;
+  theme: SectionTheme;
+  eyebrow?: string;
+  heading: string;
+  body: string;
+  imageUrl?: string;
+  ctaLabel?: string;
+  ctaLink?: string;
+  categoryFilter?: string;
+  sortOrder: number;
+  published: boolean;
 }
 
 export interface FaqItem {
@@ -99,6 +139,13 @@ export interface RouteMeta {
   sitelink?: boolean;
 }
 
+export interface SocialLink {
+  id: string;
+  platform: 'instagram' | 'tiktok' | 'facebook' | 'x' | 'youtube' | 'pinterest' | 'website' | 'other';
+  label: string;
+  url: string;
+}
+
 export interface SiteConfig {
   businessName: string;
   shortName: string;
@@ -109,6 +156,9 @@ export interface SiteConfig {
   telephone: string;
   publicContactEmail: string;
   instagramUrl: string;
+  socialLinks?: SocialLink[];
+  shopAddress?: string;
+  shopMapQuery?: string;
   priceRange: string;
   currency: string;
   country: string;
@@ -120,6 +170,17 @@ export interface SiteConfig {
   heroHeadline?: string;
   heroSubheadline?: string;
   christmasMode?: boolean;
+  promoTickerEnabled?: boolean;
+  promoTickerText?: string;
+  promoTickerLinkLabel?: string;
+  promoTickerLinkUrl?: string;
+  eventPopupEnabled?: boolean;
+  eventPopupEyebrow?: string;
+  eventPopupTitle?: string;
+  eventPopupBody?: string;
+  eventPopupImage?: string;
+  eventPopupCtaLabel?: string;
+  eventPopupCtaLink?: string;
 }
 
 const LOCAL_ASSET_MAP: Record<string, string> = {

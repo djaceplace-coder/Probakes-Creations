@@ -24,10 +24,13 @@ import {
 import { useCatalog } from '../context/CatalogContext';
 import { buildWhatsAppUrl } from '../lib/catalogService';
 
-const SHOP_QUERY = 'Probakes Creations Cakes, Command Secondary School Road, Lagos, Nigeria';
-const SHOP_FALLBACK_ADDRESS = 'Command Secondary School Road, Lagos, Lagos State';
-const SHOP_FALLBACK_MAPS_URL =
-  'https://www.google.com/maps/search/?api=1&query=Probakes+Creations+Cakes+Command+Secondary+School+Road+Lagos';
+const DEFAULT_SHOP_ADDRESS =
+  '247 Ipaja Road, Lagos (by Opeki bus stop, by IKEDC/PHCN Ipaja - Alimosho, Lagos State, Nigeria)';
+const DEFAULT_SHOP_MAP_QUERY = '247 Ipaja Road, Ipaja, Alimosho, Lagos, Nigeria';
+
+function buildSearchMapsUrl(query: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
 
 // Initial Lagos viewport only used briefly until Place.searchByText resolves the shop location
 const LAGOS_INITIAL_CENTER = { lat: 6.6018, lng: 3.3515 };
@@ -85,10 +88,9 @@ function getDeliveryZone(distanceKm: number): {
 function buildDirectionsUrl(
   destination: google.maps.LatLngLiteral | null,
   origin: OriginPoint | null,
+  fallbackQuery: string,
 ): string {
-  const destParam = destination
-    ? `${destination.lat},${destination.lng}`
-    : 'Probakes Creations Cakes, Command Secondary School Road, Lagos, Nigeria';
+  const destParam = destination ? `${destination.lat},${destination.lng}` : fallbackQuery;
   const params = new URLSearchParams({
     api: '1',
     destination: destParam,
@@ -241,7 +243,7 @@ function CustomerLocationSearch({
       </div>
 
       {loading && (
-        <div className="absolute z-20 mt-1.5 w-full rounded-xl bg-white border border-plum-border shadow-lg px-4 py-2.5 text-xs text-ink-muted">
+        <div className="absolute z-30 mt-1.5 w-full rounded-xl bg-white border border-plum-border shadow-lg px-4 py-2.5 text-xs text-ink-muted">
           Searching locations in Nigeria...
         </div>
       )}
@@ -251,7 +253,7 @@ function CustomerLocationSearch({
       )}
 
       {!loading && suggestions.length > 0 && (
-        <ul className="absolute z-20 mt-1.5 w-full rounded-xl bg-white border border-plum-border shadow-xl shadow-royal/10 overflow-hidden divide-y divide-plum-border max-h-60 overflow-y-auto">
+        <ul className="absolute z-30 mt-1.5 w-full rounded-xl bg-white border border-plum-border shadow-xl shadow-royal/10 overflow-hidden divide-y divide-plum-border max-h-60 overflow-y-auto">
           {suggestions.map((suggestion) => {
             const pred = suggestion.placePrediction;
             if (!pred) return null;
@@ -279,46 +281,68 @@ function CustomerLocationSearch({
 // ---------------------------------------------------------------------------
 function BakeryMapCanvas({
   shop,
+  shopQuery,
+  fallbackAddress,
+  fallbackMapsUrl,
   onShopResolved,
+  onShopError,
   origin,
   onRouteComputed,
   onRouteStatus,
+  recenterSignal,
 }: {
   shop: ResolvedShop | null;
+  shopQuery: string;
+  fallbackAddress: string;
+  fallbackMapsUrl: string;
   onShopResolved: (resolved: ResolvedShop) => void;
+  onShopError: (message: string | null) => void;
   origin: OriginPoint | null;
   onRouteComputed: (summary: RouteSummary | null) => void;
   onRouteStatus: (status: { loading: boolean; error: string | null }) => void;
+  recenterSignal: number;
 }) {
   const map = useMap();
   const placesLib = useMapsLibrary('places');
   const routesLib = useMapsLibrary('routes');
-  const [infoOpen, setInfoOpen] = useState(true);
+  // Start closed so the shop pin and route stay clearly visible on smaller mobile screens
+  const [infoOpen, setInfoOpen] = useState(false);
 
-  const shopLookedUpRef = useRef(false);
+  const lastLookedUpQueryRef = useRef<string | null>(null);
   const polylinesRef = useRef<google.maps.Polyline[]>([]);
   const lastRouteKeyRef = useRef<string | null>(null);
   const inFlightRouteRef = useRef<{ key: string } | null>(null);
 
   const onShopResolvedRef = useRef(onShopResolved);
+  const onShopErrorRef = useRef(onShopError);
   const onRouteComputedRef = useRef(onRouteComputed);
   const onRouteStatusRef = useRef(onRouteStatus);
 
   useEffect(() => {
     onShopResolvedRef.current = onShopResolved;
+    onShopErrorRef.current = onShopError;
     onRouteComputedRef.current = onRouteComputed;
     onRouteStatusRef.current = onRouteStatus;
   });
 
-  // 1) Look up Probakes Creations Cakes live via Place.searchByText (zero hardcoded coords)
+  // Allow user to smoothly recenter back onto the shop pin from the in-app button
   useEffect(() => {
-    if (!placesLib || !map || shopLookedUpRef.current) return;
-    shopLookedUpRef.current = true;
+    if (!map || !shop || recenterSignal === 0) return;
+    map.panTo(shop.location);
+    map.setZoom(15);
+  }, [map, shop, recenterSignal]);
+
+  // 1) Look up Probakes Creations live via Place.searchByText using the admin-configured address.
+  // Tracks lastLookedUpQueryRef so address changes re-resolve while failed queries never auto-retry.
+  useEffect(() => {
+    if (!placesLib || !map || !shopQuery) return;
+    if (lastLookedUpQueryRef.current === shopQuery) return;
+    lastLookedUpQueryRef.current = shopQuery;
 
     let cancelled = false;
 
     placesLib.Place.searchByText({
-      textQuery: SHOP_QUERY,
+      textQuery: shopQuery,
       fields: [
         'id',
         'displayName',
@@ -333,30 +357,39 @@ function BakeryMapCanvas({
       .then((res) => {
         if (cancelled) return;
         const found = res.places?.[0];
-        if (!found?.location) return;
+        if (!found?.location) {
+          onShopErrorRef.current(
+            'Could not find an exact pin for this address yet. Tap Open on Google Maps to view directions.',
+          );
+          return;
+        }
         const loc = { lat: found.location.lat(), lng: found.location.lng() };
         const hoursText = found.regularOpeningHours?.weekdayDescriptions?.[0]
           ? 'Open daily (check hours on Google Maps)'
           : 'Open 24 hours';
         onShopResolvedRef.current({
-          name: found.displayName || 'Probakes Creations Cakes',
-          address: found.formattedAddress || SHOP_FALLBACK_ADDRESS,
+          name: 'Probakes Creations Cakes',
+          address: fallbackAddress || found.formattedAddress || DEFAULT_SHOP_ADDRESS,
           location: loc,
-          mapsUri: found.googleMapsURI || SHOP_FALLBACK_MAPS_URL,
+          mapsUri: found.googleMapsURI || fallbackMapsUrl,
           openSummary: hoursText,
         });
+        onShopErrorRef.current(null);
         map.panTo(loc);
         map.setZoom(15);
       })
       .catch((err: unknown) => {
         // Do not auto-retry failed requests
         console.error('Bakery Place lookup failed:', err);
+        onShopErrorRef.current(
+          'Live pin lookup is temporarily busy. You can still explore Lagos on the map or tap Open on Google Maps.',
+        );
       });
 
     return () => {
       cancelled = true;
     };
-  }, [placesLib, map]);
+  }, [placesLib, map, shopQuery, fallbackAddress, fallbackMapsUrl]);
 
   // 2) Compute driving route & draw Royal Purple polyline when origin & shop exist
   const originKey = serializeLatLng(origin?.location ?? null);
@@ -420,7 +453,7 @@ function BakeryMapCanvas({
         polylinesRef.current = newPolylines;
 
         if (primaryRoute.viewport) {
-          map.fitBounds(primaryRoute.viewport, 60);
+          map.fitBounds(primaryRoute.viewport, { top: 44, right: 28, bottom: 44, left: 28 });
         }
 
         onRouteComputedRef.current({
@@ -516,6 +549,8 @@ export default function BakeryMapSection() {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
   const [shop, setShop] = useState<ResolvedShop | null>(null);
+  const [shopError, setShopError] = useState<string | null>(null);
+  const [recenterSignal, setRecenterSignal] = useState(0);
   const [origin, setOrigin] = useState<OriginPoint | null>(null);
   const [routeSummary, setRouteSummary] = useState<RouteSummary | null>(null);
   const [routeStatus, setRouteStatus] = useState<{ loading: boolean; error: string | null }>({
@@ -564,13 +599,17 @@ export default function BakeryMapSection() {
   const durationMin = routeSummary ? Math.max(1, Math.round(routeSummary.durationMillis / 60000)) : null;
   const zoneInfo = distanceKm !== null ? getDeliveryZone(distanceKm) : null;
 
-  const directionsUrl = buildDirectionsUrl(shop?.location ?? null, origin);
-  const mapsListingUrl = shop?.mapsUri || SHOP_FALLBACK_MAPS_URL;
+  const displayAddress = siteConfig.shopAddress?.trim() || DEFAULT_SHOP_ADDRESS;
+  const activeMapQuery = siteConfig.shopMapQuery?.trim() || DEFAULT_SHOP_MAP_QUERY;
+  const fallbackMapsUrl = buildSearchMapsUrl(activeMapQuery);
+
+  const directionsUrl = buildDirectionsUrl(shop?.location ?? null, origin, activeMapQuery);
+  const mapsListingUrl = fallbackMapsUrl;
 
   const whatsappLocationMsg =
     distanceKm !== null && origin
-      ? `Hi ${siteConfig.businessName}! I checked my distance on your map: I'm about ${distanceKm.toFixed(1)} km (${durationMin} mins drive) from your Command Secondary School Road shop (${origin.label}). Please confirm delivery fee & available slot!`
-      : `Hi ${siteConfig.businessName}! Please share delivery availability from your Command Secondary School Road, Lagos bakehouse.`;
+      ? `Hi ${siteConfig.businessName}! I checked my distance on your map: I'm about ${distanceKm.toFixed(1)} km (${durationMin} mins drive) from your shop at ${displayAddress} (coming from ${origin.label}). Please confirm delivery fee & available slot!`
+      : `Hi ${siteConfig.businessName}! Please share delivery availability from your bakehouse at ${displayAddress}.`;
 
   const whatsappUrl = buildWhatsAppUrl(siteConfig.whatsappNumber, whatsappLocationMsg);
 
@@ -601,11 +640,11 @@ export default function BakeryMapSection() {
         </a>
       </div>
 
-      {(() => {
-        const gridContent = (
+      {apiKey ? (
+        <APIProvider apiKey={apiKey} language="en" region="NG">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left: Bakery Details & Distance Calculator Controls */}
-            <div className="lg:col-span-5 rounded-3xl border border-plum-border bg-gradient-to-b from-white to-orchid/40 p-6 flex flex-col gap-5">
+            {/* Controls & Info (below map on mobile so phone users see the live map immediately) */}
+            <div className="order-2 lg:order-1 lg:col-span-5 rounded-3xl border border-plum-border bg-gradient-to-b from-white to-orchid/40 p-6 flex flex-col gap-5">
               <div className="space-y-3 pb-5 border-b border-plum-border">
                 <h3 className="font-display text-2xl font-bold text-royal-deep">
                   {shop?.name || 'Probakes Creations Cakes'}
@@ -616,7 +655,7 @@ export default function BakeryMapSection() {
                 <div className="space-y-2.5 pt-1 text-sm text-ink">
                   <p className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-royal shrink-0 mt-0.5" />
-                    <span>{shop?.address || SHOP_FALLBACK_ADDRESS}</span>
+                    <span>{displayAddress}</span>
                   </p>
                   <p className="flex items-center gap-2.5">
                     <Clock className="w-4 h-4 text-royal shrink-0" />
@@ -634,55 +673,46 @@ export default function BakeryMapSection() {
                 </div>
               </div>
 
-              {/* Interactive Distance Finder (when Maps key is present) */}
-              {apiKey ? (
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold text-royal-deep">
-                    Measure Distance From Your Location
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2.5">
-                    <CustomerLocationSearch
-                      onSelectOrigin={(pt) => {
-                        setGeoError(null);
-                        setOrigin(pt);
-                      }}
-                      onClearOrigin={handleClearOrigin}
-                      hasOrigin={Boolean(origin)}
-                    />
-                    <button
-                      type="button"
-                      onClick={handleUseMyLocation}
-                      disabled={geoLoading}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-royal text-white text-xs sm:text-sm font-semibold hover:bg-royal-dark transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
-                    >
-                      <LocateFixed className="w-4 h-4" />
-                      {geoLoading ? 'Locating...' : 'Use GPS'}
-                    </button>
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-royal-deep">
+                  Measure Distance From Your Location
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <CustomerLocationSearch
+                    onSelectOrigin={(pt) => {
+                      setGeoError(null);
+                      setOrigin(pt);
+                    }}
+                    onClearOrigin={handleClearOrigin}
+                    hasOrigin={Boolean(origin)}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleUseMyLocation}
+                    disabled={geoLoading}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-royal text-white text-xs sm:text-sm font-semibold hover:bg-royal-dark transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
+                  >
+                    <LocateFixed className="w-4 h-4" />
+                    {geoLoading ? 'Locating...' : 'Use GPS'}
+                  </button>
+                </div>
+                <p className="text-[11px] text-ink-muted">
+                  Location is only used inside your browser to measure distance and draw your
+                  route. Click the X anytime to clear.
+                </p>
+                {geoError && <p className="text-xs text-red-600">{geoError}</p>}
+                {routeStatus.loading && (
+                  <div className="rounded-2xl bg-orchid border border-plum-border p-4 text-xs font-medium text-royal">
+                    Calculating live driving distance &amp; route...
                   </div>
-                  <p className="text-[11px] text-ink-muted">
-                    Location is only used inside your browser to measure distance and draw your
-                    route. Click the X anytime to clear.
-                  </p>
-                  {geoError && <p className="text-xs text-red-600">{geoError}</p>}
-                  {routeStatus.loading && (
-                    <div className="rounded-2xl bg-orchid border border-plum-border p-4 text-xs font-medium text-royal">
-                      Calculating live driving distance &amp; route...
-                    </div>
-                  )}
-                  {routeStatus.error && (
-                    <div className="rounded-2xl bg-red-50 border border-red-200 p-4 text-xs text-red-700">
-                      {routeStatus.error}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="rounded-2xl bg-orchid/70 border border-plum-border p-4 text-xs text-ink-muted">
-                  Interactive map preview requires <code>VITE_GOOGLE_MAPS_API_KEY</code>. You can
-                  still open our exact bakery location and directions directly in Google Maps below.
-                </div>
-              )}
+                )}
+                {routeStatus.error && (
+                  <div className="rounded-2xl bg-red-50 border border-red-200 p-4 text-xs text-red-700">
+                    {routeStatus.error}
+                  </div>
+                )}
+              </div>
 
-              {/* Live Distance & Zone Result */}
               {distanceKm !== null && durationMin !== null && zoneInfo && (
                 <div className="rounded-2xl bg-white border border-royal/25 shadow-sm p-4 space-y-3">
                   <div className="grid grid-cols-2 gap-3 pb-3 border-b border-plum-border">
@@ -714,7 +744,6 @@ export default function BakeryMapSection() {
                 </div>
               )}
 
-              {/* Action Buttons */}
               <div className="mt-auto pt-2 flex flex-col sm:flex-row gap-2.5">
                 <a
                   href={directionsUrl}
@@ -737,68 +766,146 @@ export default function BakeryMapSection() {
               </div>
             </div>
 
-            {/* Right: Interactive Brand-Aligned Google Map */}
-            <div className="lg:col-span-7 flex flex-col">
-              <div className="rounded-3xl overflow-hidden border border-plum-border shadow-lg shadow-royal/10 bg-orchid h-[380px] sm:h-[460px] w-full relative">
-                {apiKey ? (
-                  <GoogleMapView
-                    mapId="DEMO_MAP_ID"
-                    defaultCenter={LAGOS_INITIAL_CENTER}
-                    defaultZoom={12}
-                    gestureHandling="greedy"
-                    mapTypeControl={false}
-                    streetViewControl={false}
-                    fullscreenControl={true}
-                    internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-                    className="w-full h-full"
+            {/* Interactive Brand-Aligned Google Map (shown first on mobile) */}
+            <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col">
+              <div
+                className="rounded-3xl overflow-hidden border border-plum-border shadow-lg shadow-royal/10 bg-orchid h-[360px] min-h-[340px] sm:h-[440px] lg:h-[460px] w-full relative"
+                style={{ touchAction: 'pan-x pan-y' }}
+              >
+                <GoogleMapView
+                  mapId="DEMO_MAP_ID"
+                  defaultCenter={LAGOS_INITIAL_CENTER}
+                  defaultZoom={12}
+                  gestureHandling="greedy"
+                  mapTypeControl={false}
+                  streetViewControl={false}
+                  fullscreenControl={true}
+                  internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
+                  className="w-full h-full"
+                  style={{ width: '100%', height: '100%', minHeight: '340px' }}
+                >
+                  <BakeryMapCanvas
+                    shop={shop}
+                    shopQuery={activeMapQuery}
+                    fallbackAddress={displayAddress}
+                    fallbackMapsUrl={fallbackMapsUrl}
+                    onShopResolved={setShop}
+                    onShopError={setShopError}
+                    origin={origin}
+                    onRouteComputed={setRouteSummary}
+                    onRouteStatus={setRouteStatus}
+                    recenterSignal={recenterSignal}
+                  />
+                </GoogleMapView>
+
+                {shop && (
+                  <button
+                    type="button"
+                    onClick={() => setRecenterSignal((n) => n + 1)}
+                    className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-xs border border-plum-border shadow text-xs font-semibold text-royal-deep hover:bg-orchid transition-colors"
                   >
-                    <BakeryMapCanvas
-                      shop={shop}
-                      onShopResolved={setShop}
-                      origin={origin}
-                      onRouteComputed={setRouteSummary}
-                      onRouteStatus={setRouteStatus}
-                    />
-                  </GoogleMapView>
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
-                    <div className="w-16 h-16 rounded-2xl bg-white border border-plum-border flex items-center justify-center text-royal shadow-sm">
-                      <Sparkles className="w-7 h-7" />
-                    </div>
-                    <div className="space-y-1 max-w-sm">
-                      <h3 className="font-display text-2xl font-bold text-royal-deep">
-                        Probakes Creations Cakes
-                      </h3>
-                      <p className="text-sm text-ink-muted">{SHOP_FALLBACK_ADDRESS}</p>
-                    </div>
-                    <a
-                      href={SHOP_FALLBACK_MAPS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-royal text-white text-sm font-semibold hover:bg-royal-dark transition-colors"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      View Pin on Google Maps
-                    </a>
-                  </div>
+                    <MapPin className="w-3.5 h-3.5 text-royal" />
+                    Center on Shop
+                  </button>
                 )}
               </div>
-              <p className="text-[11px] text-ink-muted mt-2 text-right">
-                Maps data &amp; live driving routes provided by Google Maps Platform. Distances and
-                delivery zones are estimates confirmed via WhatsApp.
-              </p>
+              {shopError && (
+                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 mt-2">
+                  {shopError}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-ink-muted">
+                <span>Tap the purple pin for shop details · Use one finger to drag &amp; pinch to zoom.</span>
+                <span className="text-right">
+                  Google Maps Platform · Routes &amp; times are estimates.
+                </span>
+              </div>
             </div>
           </div>
-        );
+        </APIProvider>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="order-2 lg:order-1 lg:col-span-5 rounded-3xl border border-plum-border bg-gradient-to-b from-white to-orchid/40 p-6 flex flex-col gap-5">
+            <div className="space-y-3 pb-5 border-b border-plum-border">
+              <h3 className="font-display text-2xl font-bold text-royal-deep">
+                Probakes Creations Cakes
+              </h3>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-royal">
+                Patisserie &amp; Cake Shop
+              </p>
+              <div className="space-y-2.5 pt-1 text-sm text-ink">
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-royal shrink-0 mt-0.5" />
+                  <span>{displayAddress}</span>
+                </p>
+                <p className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-royal shrink-0" />
+                  <span>Open 24 hours</span>
+                </p>
+                <p className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-royal shrink-0" />
+                  <a
+                    href={`tel:${siteConfig.telephone.replace(/\s+/g, '')}`}
+                    className="hover:text-royal font-medium"
+                  >
+                    {siteConfig.telephone}
+                  </a>
+                </p>
+              </div>
+            </div>
 
-        return apiKey ? (
-          <APIProvider apiKey={apiKey} language="en" region="NG">
-            {gridContent}
-          </APIProvider>
-        ) : (
-          gridContent
-        );
-      })()}
+            <div className="rounded-2xl bg-orchid/70 border border-plum-border p-4 text-xs text-ink-muted">
+              Interactive map preview requires <code>VITE_GOOGLE_MAPS_API_KEY</code> in your
+              deployment environment variables. You can still open our exact bakery location and
+              directions directly in Google Maps below.
+            </div>
+
+            <div className="mt-auto pt-2 flex flex-col sm:flex-row gap-2.5">
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-royal text-white text-sm font-semibold hover:bg-royal-dark transition-colors"
+              >
+                <Navigation className="w-4 h-4" />
+                Get Directions
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blush-pop border border-frosting/40 text-royal-deep text-sm font-semibold hover:bg-orchid transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 text-royal" />
+                Confirm Delivery
+              </a>
+            </div>
+          </div>
+
+          <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col">
+            <div className="rounded-3xl overflow-hidden border border-plum-border shadow-lg shadow-royal/10 bg-orchid h-[340px] sm:h-[440px] w-full flex flex-col items-center justify-center text-center p-8 space-y-4">
+              <div className="w-16 h-16 rounded-2xl bg-white border border-plum-border flex items-center justify-center text-royal shadow-sm">
+                <Sparkles className="w-7 h-7" />
+              </div>
+              <div className="space-y-1 max-w-sm">
+                <h3 className="font-display text-2xl font-bold text-royal-deep">
+                  Probakes Creations Cakes
+                </h3>
+                <p className="text-sm text-ink-muted">{displayAddress}</p>
+              </div>
+              <a
+                href={fallbackMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-royal text-white text-sm font-semibold hover:bg-royal-dark transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                View Pin on Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

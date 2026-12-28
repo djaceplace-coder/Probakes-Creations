@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Clock, Layers, MessageCircle, ShoppingBag, Sparkles, X } from 'lucide-react';
 import SafeImage from '../components/SafeImage';
+import CustomSectionsRenderer from '../components/CustomSectionsRenderer';
 import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
 import type { CakeItem } from '../data/cakes';
@@ -232,6 +233,7 @@ export default function Gallery() {
           </div>
         )}
       </AnimatePresence>
+      <CustomSectionsRenderer page="gallery" />
     </div>
   );
 }

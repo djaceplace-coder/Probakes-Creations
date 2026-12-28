@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle, Search, ShoppingBag, Sparkles } from 'lucide-react';
 import SafeImage from '../components/SafeImage';
+import CustomSectionsRenderer from '../components/CustomSectionsRenderer';
 import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
 import { buildWhatsAppUrl, formatNaira, logGuestOrderInquiry } from '../lib/catalogService';
@@ -359,6 +360,7 @@ export default function Order() {
           </div>
         )}
       </div>
+      <CustomSectionsRenderer page="order" />
     </div>
   );
 }

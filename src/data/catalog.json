@@ -7,8 +7,11 @@
     "canonicalUrl": "https://www.probakescreations.com.ng",
     "whatsappNumber": "2348034130714",
     "telephone": "+2348034130714",
-    "publicContactEmail": "info@probakescreations.com.ng",
+    "publicContactEmail": "",
     "instagramUrl": "https://www.instagram.com/probakescreations",
+    "socialLinks": [],
+    "shopAddress": "247 Ipaja Road, Lagos (by Opeki bus stop, by IKEDC/PHCN Ipaja - Alimosho, Lagos State, Nigeria)",
+    "shopMapQuery": "247 Ipaja Road, Ipaja, Alimosho, Lagos, Nigeria",
     "priceRange": "₦₦",
     "currency": "NGN",
     "country": "NG",
@@ -18,7 +21,18 @@
     "heroImage": "https://yzkczaql4gqrzb3c.public.blob.vercel-storage.com/Fluffy%20Jam%20Donuts.jpeg",
     "openingHours": "Mo-Sa 08:00-19:00",
     "heroHeadline": "Celebrations baked in bold color & joy.",
-    "heroSubheadline": "Handcrafted custom cakes, flaky pastries, and freshly glazed treats made daily in Lagos. Same-day delivery before 12 PM."
+    "heroSubheadline": "Handcrafted custom cakes, flaky pastries, and freshly glazed treats made daily in Lagos. Same-day delivery before 12 PM.",
+    "promoTickerEnabled": false,
+    "promoTickerText": "",
+    "promoTickerLinkLabel": "",
+    "promoTickerLinkUrl": "",
+    "eventPopupEnabled": false,
+    "eventPopupEyebrow": "",
+    "eventPopupTitle": "",
+    "eventPopupBody": "",
+    "eventPopupImage": "",
+    "eventPopupCtaLabel": "",
+    "eventPopupCtaLink": ""
   },
   "routes": [
     {

@@ -19,6 +19,7 @@ import {
   type BlogPost,
   type CakeItem,
   type CategoryItem,
+  type CustomSection,
   type FaqItem,
   type FlavorItem,
   type SiteConfig,
@@ -41,6 +42,8 @@ interface CatalogContextValue {
   publishedBlogs: BlogPost[];
   faqs: FaqItem[];
   testimonials: TestimonialItem[];
+  sections: CustomSection[];
+  publishedSections: CustomSection[];
   siteConfig: SiteConfig;
   loading: boolean;
   firestoreStatus: {
@@ -51,6 +54,7 @@ interface CatalogContextValue {
     blogs: boolean;
     faqs: boolean;
     testimonials: boolean;
+    sections: boolean;
     siteConfig: boolean;
   };
   refreshCatalog: () => Promise<void>;
@@ -66,6 +70,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [blogs, setBlogs] = useState<BlogPost[]>(SEED_BLOGS);
   const [faqs, setFaqs] = useState<FaqItem[]>(SEED_FAQS);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(SEED_TESTIMONIALS);
+  const [sections, setSections] = useState<CustomSection[]>([]);
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(SITE_CONFIG);
   const [loading, setLoading] = useState(true);
   const [firestoreStatus, setFirestoreStatus] = useState({
@@ -76,6 +81,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     blogs: false,
     faqs: false,
     testimonials: false,
+    sections: false,
     siteConfig: false,
   });
 
@@ -90,6 +96,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       setBlogs(data.blogs);
       setFaqs(data.faqs);
       setTestimonials(data.testimonials);
+      setSections(data.sections);
       setSiteConfig(data.siteConfig);
       setFirestoreStatus(data.fromFirestore);
     } catch (error) {
@@ -148,6 +155,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const treatCategories = useMemo(() => categories.filter((c) => c.scope === 'treat'), [categories]);
   const blogCategories = useMemo(() => categories.filter((c) => c.scope === 'blog'), [categories]);
   const publishedBlogs = useMemo(() => blogs.filter((b) => b.published), [blogs]);
+  const publishedSections = useMemo(() => sections.filter((s) => s.published), [sections]);
 
   return (
     <CatalogContext.Provider
@@ -165,6 +173,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         publishedBlogs,
         faqs,
         testimonials,
+        sections,
+        publishedSections,
         siteConfig,
         loading,
         firestoreStatus,

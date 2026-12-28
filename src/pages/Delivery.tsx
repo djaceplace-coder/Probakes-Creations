@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, Clock, MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import BakeryMapSection from '../components/BakeryMapSection';
+import CustomSectionsRenderer from '../components/CustomSectionsRenderer';
 import { useCatalog } from '../context/CatalogContext';
 import { buildWhatsAppUrl } from '../lib/catalogService';
 
@@ -115,6 +116,7 @@ export default function Delivery() {
           </div>
         </section>
       </div>
+      <CustomSectionsRenderer page="delivery" />
     </div>
   );
 }

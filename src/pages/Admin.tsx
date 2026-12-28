@@ -9,8 +9,10 @@ import {
   EyeOff,
   FolderKanban,
   LayoutDashboard,
+  LayoutTemplate,
   Lock,
   LogOut,
+  Megaphone,
   Package,
   Pencil,
   Plus,
@@ -23,6 +25,8 @@ import {
 } from 'lucide-react';
 import ImageField from '../components/admin/ImageField';
 import AdminBlogEditor from '../components/admin/AdminBlogEditor';
+import AdminSectionsManager from '../components/admin/AdminSectionsManager';
+import AdminPromosManager from '../components/admin/AdminPromosManager';
 import SafeImage from '../components/SafeImage';
 import { useAuth } from '../context/AuthContext';
 import { useCatalog } from '../context/CatalogContext';
@@ -34,6 +38,7 @@ import {
   type FaqItem,
   type FlavorItem,
   type SiteConfig,
+  type SocialLink,
   type TestimonialItem,
   type TreatItem,
 } from '../data/cakes';
@@ -66,7 +71,9 @@ type AdminTab =
   | 'overview'
   | 'products'
   | 'categories'
+  | 'sections'
   | 'blog'
+  | 'promos'
   | 'cms'
   | 'orders'
   | 'security'
@@ -76,7 +83,9 @@ const TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'categories', label: 'Categories', icon: FolderKanban },
-  { id: 'blog', label: 'Blog Studio', icon: BookOpen },
+  { id: 'sections', label: 'Sections', icon: LayoutTemplate },
+  { id: 'blog', label: 'Blog & Events', icon: BookOpen },
+  { id: 'promos', label: 'Promos', icon: Megaphone },
   { id: 'cms', label: 'Site & CMS', icon: Settings },
   { id: 'orders', label: 'Orders', icon: ClipboardList },
   { id: 'security', label: 'Passcode', icon: ShieldCheck },
@@ -97,6 +106,7 @@ export default function Admin() {
     blogs,
     faqs,
     testimonials,
+    sections,
     siteConfig,
     firestoreStatus,
     refreshCatalog,
@@ -455,6 +465,7 @@ export default function Admin() {
       flavors,
       faqs,
       testimonials,
+      sections,
       blogs,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -487,7 +498,7 @@ export default function Admin() {
                 Probakes <span className="font-calligraphy font-normal text-royal">Admin Studio</span>
               </h1>
               <p className="text-xs text-ink-muted">
-                Firestore live collections: {syncedCount}/8 · WhatsApp: +{siteConfig.whatsappNumber}
+                Firestore live collections: {syncedCount}/9 · WhatsApp: +{siteConfig.whatsappNumber}
               </p>
             </div>
           </div>
@@ -1036,6 +1047,30 @@ export default function Admin() {
           </div>
         )}
 
+        {/* CUSTOM SECTIONS BUILDER */}
+        {activeTab === 'sections' && (
+          <AdminSectionsManager
+            adminHash={adminHash}
+            sections={sections}
+            categories={categories}
+            onRefresh={refreshCatalog}
+            onNotify={notify}
+            onError={notifyError}
+            onOpenCategories={() => setActiveTab('categories')}
+          />
+        )}
+
+        {/* PROMO TICKER & EVENT POPUP */}
+        {activeTab === 'promos' && (
+          <AdminPromosManager
+            adminHash={adminHash}
+            siteConfig={siteConfig}
+            onRefresh={refreshCatalog}
+            onNotify={notify}
+            onError={notifyError}
+          />
+        )}
+
         {/* BLOG STUDIO */}
         {activeTab === 'blog' && (
           <div className="space-y-6">
@@ -1082,7 +1117,9 @@ export default function Admin() {
                       </div>
                       <div className="p-5 flex-1 flex flex-col gap-2">
                         <p className="text-xs text-ink-muted">
+                          {post.postKind === 'event' ? 'Event Story · ' : ''}
                           {post.category} · {post.published ? 'Published' : 'Draft'} · {post.publishedAt}
+                          {post.gallery && post.gallery.length > 0 ? ` · ${post.gallery.length} photos` : ''}
                         </p>
                         <h3 className="font-display text-lg font-bold text-royal-deep leading-snug">
                           {post.title}
@@ -1177,9 +1214,12 @@ export default function Admin() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-royal-deep mb-1">Public Email</label>
+                  <label className="block text-xs font-semibold text-royal-deep mb-1">
+                    Company Email / Gmail (shown as plain text to copy, not direct mailto)
+                  </label>
                   <input
                     type="email"
+                    placeholder="e.g. yourbakery@gmail.com (leave blank to hide)"
                     value={siteDraft.publicContactEmail}
                     onChange={(e) =>
                       setSiteDraft({ ...siteDraft, publicContactEmail: e.target.value })
@@ -1196,6 +1236,143 @@ export default function Admin() {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-plum-border text-sm"
                   />
                 </div>
+
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-plum-border">
+                  <div>
+                    <label className="block text-xs font-semibold text-royal-deep mb-1">
+                      Shop Address (shown sitewide &amp; in WhatsApp messages)
+                    </label>
+                    <textarea
+                      rows={2}
+                      maxLength={240}
+                      placeholder="247 Ipaja Road, Lagos (by Opeki bus stop, by IKEDC/PHCN Ipaja - Alimosho, Lagos State, Nigeria)"
+                      value={siteDraft.shopAddress || ''}
+                      onChange={(e) => setSiteDraft({ ...siteDraft, shopAddress: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-plum-border text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-royal-deep mb-1">
+                      Google Maps Search Query (used for map pin &amp; driving routes)
+                    </label>
+                    <textarea
+                      rows={2}
+                      maxLength={240}
+                      placeholder="247 Ipaja Road, Ipaja, Alimosho, Lagos, Nigeria"
+                      value={siteDraft.shopMapQuery || ''}
+                      onChange={(e) => setSiteDraft({ ...siteDraft, shopMapQuery: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-plum-border text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Additional Social Media Links */}
+                <div className="md:col-span-2 space-y-3 pt-2 border-t border-plum-border">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-royal-deep">
+                        Additional Social Media Links
+                      </p>
+                      <p className="text-[11px] text-ink-muted">
+                        Add TikTok, Facebook, X, YouTube, Pinterest, or website links alongside
+                        Instagram.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const current = siteDraft.socialLinks || [];
+                        if (current.length >= 10) return;
+                        setSiteDraft({
+                          ...siteDraft,
+                          socialLinks: [
+                            ...current,
+                            {
+                              id: `social-${Date.now()}`,
+                              platform: 'tiktok',
+                              label: 'TikTok',
+                              url: 'https://',
+                            },
+                          ],
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-orchid border border-plum-border text-xs font-semibold text-royal hover:bg-blush-pop shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Link
+                    </button>
+                  </div>
+
+                  {(siteDraft.socialLinks || []).length === 0 ? (
+                    <p className="text-xs text-ink-muted italic">
+                      No extra social links added yet. Instagram is already active above.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {(siteDraft.socialLinks || []).map((social, idx) => (
+                        <div
+                          key={social.id || idx}
+                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                        >
+                          <select
+                            value={social.platform}
+                            onChange={(e) => {
+                              const nextPlatform = e.target.value as SocialLink['platform'];
+                              const next = [...(siteDraft.socialLinks || [])];
+                              next[idx] = { ...next[idx], platform: nextPlatform };
+                              setSiteDraft({ ...siteDraft, socialLinks: next });
+                            }}
+                            className="sm:col-span-3 px-3 py-2 rounded-xl border border-plum-border text-xs bg-white"
+                          >
+                            <option value="tiktok">TikTok</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="x">X (Twitter)</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="pinterest">Pinterest</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="website">Website</option>
+                            <option value="other">Other</option>
+                          </select>
+                          <input
+                            type="text"
+                            maxLength={40}
+                            placeholder="Label (e.g. TikTok)"
+                            value={social.label}
+                            onChange={(e) => {
+                              const next = [...(siteDraft.socialLinks || [])];
+                              next[idx] = { ...next[idx], label: e.target.value };
+                              setSiteDraft({ ...siteDraft, socialLinks: next });
+                            }}
+                            className="sm:col-span-3 px-3 py-2 rounded-xl border border-plum-border text-xs"
+                          />
+                          <input
+                            type="url"
+                            placeholder="https://..."
+                            value={social.url}
+                            onChange={(e) => {
+                              const next = [...(siteDraft.socialLinks || [])];
+                              next[idx] = { ...next[idx], url: e.target.value };
+                              setSiteDraft({ ...siteDraft, socialLinks: next });
+                            }}
+                            className="sm:col-span-5 px-3 py-2 rounded-xl border border-plum-border text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (siteDraft.socialLinks || []).filter((_, i) => i !== idx);
+                              setSiteDraft({ ...siteDraft, socialLinks: next });
+                            }}
+                            aria-label={`Remove ${social.label || 'social link'}`}
+                            className="sm:col-span-1 p-2 text-ink-muted hover:text-red-600 justify-self-end"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className="md:col-span-2 pt-1">
                   <label className="inline-flex items-center gap-2.5 text-sm font-semibold text-royal-deep cursor-pointer">
                     <input

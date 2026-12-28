@@ -23,12 +23,18 @@ import {
   SEED_TREATS,
   SITE_CONFIG,
   type BlogBlock,
+  type BlogGalleryImage,
   type BlogPost,
   type CakeItem,
   type CategoryItem,
+  type CustomSection,
   type FaqItem,
   type FlavorItem,
+  type SectionLayout,
+  type SectionTargetPage,
+  type SectionTheme,
   type SiteConfig,
+  type SocialLink,
   type TestimonialItem,
   type TreatItem,
 } from '../data/cakes';
@@ -124,6 +130,62 @@ function sanitizeBlogBlocks(blocks: BlogBlock[]): Record<string, unknown>[] {
   });
 }
 
+function sanitizeBlogGallery(gallery?: BlogGalleryImage[]): Record<string, unknown>[] {
+  return (gallery || [])
+    .slice(0, 10)
+    .filter((item) => item && typeof item.url === 'string' && item.url.trim().length > 0)
+    .map((item, index) => {
+      const url = assertValidImage(item.url, `Event photo #${index + 1}`);
+      if (url.startsWith('data:') && url.length > 90000) {
+        throw new Error(`Event photo #${index + 1} is too large. Please re-upload it using the photo uploader.`);
+      }
+      const clean: Record<string, unknown> = {
+        id: sanitizeId(item.id || `photo-${index + 1}`),
+        url,
+      };
+      const caption = clampString(item.caption || '', 160);
+      if (caption) {
+        clean.caption = caption;
+      }
+      return clean;
+    });
+}
+
+const VALID_SECTION_PAGES: SectionTargetPage[] = [
+  'home',
+  'order',
+  'treats',
+  'gallery',
+  'builder',
+  'flavors',
+  'delivery',
+  'blog',
+];
+const VALID_SECTION_LAYOUTS: SectionLayout[] = ['highlight', 'cards', 'banner', 'split'];
+const VALID_SECTION_THEMES: SectionTheme[] = ['white', 'orchid', 'blush', 'royal'];
+const VALID_SOCIAL_PLATFORMS: SocialLink['platform'][] = [
+  'instagram',
+  'tiktok',
+  'facebook',
+  'x',
+  'youtube',
+  'pinterest',
+  'website',
+  'other',
+];
+
+function sanitizeSocialLinks(links?: SocialLink[]): SocialLink[] {
+  return (links || [])
+    .slice(0, 10)
+    .filter((item) => item && typeof item.url === 'string' && item.url.trim().startsWith('https://'))
+    .map((item, idx) => ({
+      id: sanitizeId(item.id || `social-${idx + 1}`),
+      platform: VALID_SOCIAL_PLATFORMS.includes(item.platform) ? item.platform : 'other',
+      label: clampString(item.label || item.platform || 'Social Link', 40),
+      url: clampString(item.url, 240),
+    }));
+}
+
 export function formatNaira(amount: number): string {
   return `₦${Math.round(Number(amount) || 0).toLocaleString('en-NG')}`;
 }
@@ -190,6 +252,7 @@ export interface LoadedCatalog {
   blogs: BlogPost[];
   faqs: FaqItem[];
   testimonials: TestimonialItem[];
+  sections: CustomSection[];
   siteConfig: SiteConfig;
   fromFirestore: {
     cakes: boolean;
@@ -199,6 +262,7 @@ export interface LoadedCatalog {
     blogs: boolean;
     faqs: boolean;
     testimonials: boolean;
+    sections: boolean;
     siteConfig: boolean;
   };
 }
@@ -212,6 +276,7 @@ export async function fetchStorefrontCatalog(): Promise<LoadedCatalog> {
     blogsSnap,
     faqsSnap,
     testimonialsSnap,
+    sectionsSnap,
     siteSnap,
   ] = await Promise.all([
     getDocs(query(collection(db, 'cakes'), orderBy('cakeNumber', 'asc'), limit(120))).catch(
@@ -253,6 +318,12 @@ export async function fetchStorefrontCatalog(): Promise<LoadedCatalog> {
     getDocs(query(collection(db, 'testimonials'), orderBy('sortOrder', 'asc'), limit(30))).catch(
       (err) => {
         console.warn('testimonials fallback:', err);
+        return null;
+      },
+    ),
+    getDocs(query(collection(db, 'sections'), orderBy('sortOrder', 'asc'), limit(50))).catch(
+      (err) => {
+        console.warn('sections fallback:', err);
         return null;
       },
     ),
@@ -354,6 +425,15 @@ export async function fetchStorefrontCatalog(): Promise<LoadedCatalog> {
               typeof data.seoDescription === 'string' ? data.seoDescription : undefined,
             ctaLabel: typeof data.ctaLabel === 'string' ? data.ctaLabel : undefined,
             ctaLink: typeof data.ctaLink === 'string' ? data.ctaLink : undefined,
+            postKind: data.postKind === 'event' ? 'event' : 'article',
+            eventDate: typeof data.eventDate === 'string' ? data.eventDate : undefined,
+            eventLocation:
+              typeof data.eventLocation === 'string' ? data.eventLocation : undefined,
+            eventHighlights:
+              typeof data.eventHighlights === 'string' ? data.eventHighlights : undefined,
+            gallery: Array.isArray(data.gallery)
+              ? (data.gallery as BlogGalleryImage[]).filter((g) => g && typeof g.url === 'string')
+              : [],
             blocks: Array.isArray(data.blocks) ? (data.blocks as BlogBlock[]) : [],
           };
         });
@@ -404,18 +484,93 @@ export async function fetchStorefrontCatalog(): Promise<LoadedCatalog> {
         canonicalUrl: String(siteData.canonicalUrl || SITE_CONFIG.canonicalUrl),
         whatsappNumber: String(siteData.whatsappNumber || SITE_CONFIG.whatsappNumber),
         telephone: String(siteData.telephone || SITE_CONFIG.telephone),
-        publicContactEmail: String(
-          siteData.publicContactEmail || SITE_CONFIG.publicContactEmail,
-        ),
+        publicContactEmail:
+          typeof siteData.publicContactEmail === 'string'
+            ? siteData.publicContactEmail === 'info@probakescreations.com.ng'
+              ? ''
+              : siteData.publicContactEmail
+            : '',
         instagramUrl: String(siteData.instagramUrl || SITE_CONFIG.instagramUrl),
+        socialLinks: Array.isArray(siteData.socialLinks)
+          ? (siteData.socialLinks as SocialLink[]).filter(
+              (s) => s && typeof s.url === 'string' && s.url.startsWith('https://'),
+            )
+          : [],
+        shopAddress:
+          typeof siteData.shopAddress === 'string' && siteData.shopAddress.trim()
+            ? siteData.shopAddress
+            : SITE_CONFIG.shopAddress,
+        shopMapQuery:
+          typeof siteData.shopMapQuery === 'string' && siteData.shopMapQuery.trim()
+            ? siteData.shopMapQuery
+            : SITE_CONFIG.shopMapQuery,
         serviceArea: String(siteData.serviceArea || SITE_CONFIG.serviceArea),
         deliveryCutoffHour:
           typeof siteData.deliveryCutoffHour === 'number'
             ? siteData.deliveryCutoffHour
             : SITE_CONFIG.deliveryCutoffHour,
         christmasMode: Boolean(siteData.christmasMode),
+        promoTickerEnabled: Boolean(siteData.promoTickerEnabled),
+        promoTickerText:
+          typeof siteData.promoTickerText === 'string' ? siteData.promoTickerText : '',
+        promoTickerLinkLabel:
+          typeof siteData.promoTickerLinkLabel === 'string' ? siteData.promoTickerLinkLabel : '',
+        promoTickerLinkUrl:
+          typeof siteData.promoTickerLinkUrl === 'string' ? siteData.promoTickerLinkUrl : '',
+        eventPopupEnabled: Boolean(siteData.eventPopupEnabled),
+        eventPopupEyebrow:
+          typeof siteData.eventPopupEyebrow === 'string' ? siteData.eventPopupEyebrow : '',
+        eventPopupTitle:
+          typeof siteData.eventPopupTitle === 'string' ? siteData.eventPopupTitle : '',
+        eventPopupBody:
+          typeof siteData.eventPopupBody === 'string' ? siteData.eventPopupBody : '',
+        eventPopupImage:
+          typeof siteData.eventPopupImage === 'string' ? siteData.eventPopupImage : '',
+        eventPopupCtaLabel:
+          typeof siteData.eventPopupCtaLabel === 'string' ? siteData.eventPopupCtaLabel : '',
+        eventPopupCtaLink:
+          typeof siteData.eventPopupCtaLink === 'string' ? siteData.eventPopupCtaLink : '',
       }
-    : { ...SITE_CONFIG, christmasMode: false };
+    : {
+        ...SITE_CONFIG,
+        publicContactEmail: '',
+        socialLinks: [],
+        christmasMode: false,
+        promoTickerEnabled: false,
+        eventPopupEnabled: false,
+      };
+
+  const sections: CustomSection[] =
+    !sectionsSnap || sectionsSnap.empty
+      ? []
+      : sectionsSnap.docs.map((d) => {
+          const data = d.data();
+          const targetPage = VALID_SECTION_PAGES.includes(data.targetPage as SectionTargetPage)
+            ? (data.targetPage as SectionTargetPage)
+            : 'home';
+          const layout = VALID_SECTION_LAYOUTS.includes(data.layout as SectionLayout)
+            ? (data.layout as SectionLayout)
+            : 'highlight';
+          const theme = VALID_SECTION_THEMES.includes(data.theme as SectionTheme)
+            ? (data.theme as SectionTheme)
+            : 'white';
+          return {
+            id: d.id,
+            targetPage,
+            layout,
+            theme,
+            eyebrow: typeof data.eyebrow === 'string' ? data.eyebrow : undefined,
+            heading: String(data.heading || ''),
+            body: String(data.body || ''),
+            imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : undefined,
+            ctaLabel: typeof data.ctaLabel === 'string' ? data.ctaLabel : undefined,
+            ctaLink: typeof data.ctaLink === 'string' ? data.ctaLink : undefined,
+            categoryFilter:
+              typeof data.categoryFilter === 'string' ? data.categoryFilter : undefined,
+            sortOrder: Number(data.sortOrder) || 0,
+            published: data.published !== false,
+          };
+        });
 
   return {
     cakes,
@@ -425,6 +580,7 @@ export async function fetchStorefrontCatalog(): Promise<LoadedCatalog> {
     blogs,
     faqs,
     testimonials,
+    sections,
     siteConfig,
     fromFirestore: {
       cakes: Boolean(cakesSnap && !cakesSnap.empty),
@@ -434,6 +590,7 @@ export async function fetchStorefrontCatalog(): Promise<LoadedCatalog> {
       blogs: Boolean(blogsSnap && !blogsSnap.empty),
       faqs: Boolean(faqsSnap && !faqsSnap.empty),
       testimonials: Boolean(testimonialsSnap && !testimonialsSnap.empty),
+      sections: Boolean(sectionsSnap && !sectionsSnap.empty),
       siteConfig: Boolean(siteSnap && siteSnap.exists()),
     },
   };
@@ -555,11 +712,25 @@ export async function seedCatalogToFirestore(
       canonicalUrl: clampString(SITE_CONFIG.canonicalUrl, 200),
       whatsappNumber: SITE_CONFIG.whatsappNumber.replace(/\D/g, '').slice(0, 15),
       telephone: clampString(SITE_CONFIG.telephone, 24),
-      publicContactEmail: clampString(SITE_CONFIG.publicContactEmail, 120),
+      publicContactEmail: '',
       instagramUrl: clampString(SITE_CONFIG.instagramUrl, 200),
+      socialLinks: [],
+      shopAddress: clampString(SITE_CONFIG.shopAddress || '', 240),
+      shopMapQuery: clampString(SITE_CONFIG.shopMapQuery || '', 240),
       serviceArea: clampString(SITE_CONFIG.serviceArea, 160),
       deliveryCutoffHour: Math.min(23, Math.max(0, Math.round(SITE_CONFIG.deliveryCutoffHour))),
       christmasMode: false,
+      promoTickerEnabled: false,
+      promoTickerText: '',
+      promoTickerLinkLabel: '',
+      promoTickerLinkUrl: '',
+      eventPopupEnabled: false,
+      eventPopupEyebrow: '',
+      eventPopupTitle: '',
+      eventPopupBody: '',
+      eventPopupImage: '',
+      eventPopupCtaLabel: '',
+      eventPopupCtaLink: '',
       updatedAt: serverTimestamp(),
     });
 
@@ -740,12 +911,14 @@ export async function upsertBlogPost(
   const ref = doc(db, 'blogs', id);
 
   const sanitizedBlocks = sanitizeBlogBlocks(post.blocks);
+  const sanitizedGallery = sanitizeBlogGallery(post.gallery);
+  const postKind: 'article' | 'event' = post.postKind === 'event' ? 'event' : 'article';
 
-  const payloadBase = {
+  const payloadBase: Record<string, unknown> = {
     slug: cleanSlug,
     title: clampString(post.title, 160),
     excerpt: clampString(post.excerpt, 400),
-    category: clampString(post.category || 'Cake Guides', 50),
+    category: clampString(post.category || (postKind === 'event' ? 'Events' : 'Cake Guides'), 50),
     author: clampString(post.author || 'Probakes Kitchen', 60),
     coverImage: assertValidImage(post.coverImage, 'Blog cover image'),
     readTimeMinutes: Math.max(1, Math.min(60, Math.round(Number(post.readTimeMinutes) || 3))),
@@ -756,9 +929,25 @@ export async function upsertBlogPost(
     seoDescription: clampString(post.seoDescription || post.excerpt, 240),
     ctaLabel: clampString(post.ctaLabel || 'Order on WhatsApp', 60),
     ctaLink: clampString(post.ctaLink || '/order', 120),
+    postKind,
+    eventDate: clampString(post.eventDate || '', 60),
+    eventLocation: clampString(post.eventLocation || '', 120),
+    eventHighlights: clampString(post.eventHighlights || '', 400),
+    gallery: sanitizedGallery,
     blocks: sanitizedBlocks,
     updatedAt: serverTimestamp(),
   };
+
+  // Safety check against Firestore's 1 MB document limit when attaching up to 10 photos
+  const approxBytes = JSON.stringify({
+    ...payloadBase,
+    updatedAt: '0000-00-00T00:00:00Z',
+  }).length;
+  if (approxBytes > 960000) {
+    throw new Error(
+      'This post and its photos are close to the 1 MB storage limit. Remove 1–2 photos or use a smaller cover image.',
+    );
+  }
 
   try {
     const batch = writeBatch(db);
@@ -918,6 +1107,9 @@ export async function updateSiteConfigAdmin(
   adminHash: string,
   config: SiteConfig,
 ): Promise<void> {
+  const cleanPopupImage = config.eventPopupImage?.trim()
+    ? assertValidImage(config.eventPopupImage, 'Event popup photo')
+    : '';
   try {
     const batch = writeBatch(db);
     stampGate(batch, adminHash);
@@ -931,16 +1123,102 @@ export async function updateSiteConfigAdmin(
       canonicalUrl: clampString(config.canonicalUrl, 200),
       whatsappNumber: config.whatsappNumber.replace(/\D/g, '').slice(0, 15),
       telephone: clampString(config.telephone, 24),
-      publicContactEmail: clampString(config.publicContactEmail, 120),
+      publicContactEmail: clampString(config.publicContactEmail || '', 120),
       instagramUrl: clampString(config.instagramUrl, 200),
+      socialLinks: sanitizeSocialLinks(config.socialLinks),
+      shopAddress: clampString(config.shopAddress || '', 240),
+      shopMapQuery: clampString(config.shopMapQuery || config.shopAddress || '', 240),
       serviceArea: clampString(config.serviceArea, 160),
       deliveryCutoffHour: Math.min(23, Math.max(0, Math.round(Number(config.deliveryCutoffHour) || 12))),
       christmasMode: Boolean(config.christmasMode),
+      promoTickerEnabled: Boolean(config.promoTickerEnabled),
+      promoTickerText: clampString(config.promoTickerText || '', 220),
+      promoTickerLinkLabel: clampString(config.promoTickerLinkLabel || '', 40),
+      promoTickerLinkUrl: clampString(config.promoTickerLinkUrl || '', 160),
+      eventPopupEnabled: Boolean(config.eventPopupEnabled),
+      eventPopupEyebrow: clampString(config.eventPopupEyebrow || '', 40),
+      eventPopupTitle: clampString(config.eventPopupTitle || '', 100),
+      eventPopupBody: clampString(config.eventPopupBody || '', 400),
+      eventPopupImage: cleanPopupImage,
+      eventPopupCtaLabel: clampString(config.eventPopupCtaLabel || '', 40),
+      eventPopupCtaLink: clampString(config.eventPopupCtaLink || '', 160),
       updatedAt: serverTimestamp(),
     });
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'siteConfig/main');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Admin CRUD: Custom Storefront Sections
+// ---------------------------------------------------------------------------
+export async function upsertSection(
+  adminHash: string,
+  section: Omit<CustomSection, 'id'> & { id?: string },
+  isExisting: boolean,
+): Promise<string> {
+  const id = sanitizeId(section.id || `sec-${section.targetPage}-${slugify(section.heading) || Date.now()}`);
+  const ref = doc(db, 'sections', id);
+  const targetPage: SectionTargetPage = VALID_SECTION_PAGES.includes(section.targetPage)
+    ? section.targetPage
+    : 'home';
+  const layout: SectionLayout = VALID_SECTION_LAYOUTS.includes(section.layout)
+    ? section.layout
+    : 'highlight';
+  const theme: SectionTheme = VALID_SECTION_THEMES.includes(section.theme)
+    ? section.theme
+    : 'white';
+
+  const payloadBase: Record<string, unknown> = {
+    targetPage,
+    layout,
+    theme,
+    eyebrow: clampString(section.eyebrow || '', 60),
+    heading: clampString(section.heading, 120),
+    body: clampString(section.body, 600),
+    ctaLabel: clampString(section.ctaLabel || '', 50),
+    ctaLink: clampString(section.ctaLink || '', 120),
+    categoryFilter: clampString(section.categoryFilter || '', 50),
+    sortOrder: Math.max(0, Math.min(1000, Number(section.sortOrder) || 0)),
+    published: Boolean(section.published),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (section.imageUrl && section.imageUrl.trim().length > 0) {
+    payloadBase.imageUrl = assertValidImage(section.imageUrl, 'Section image');
+  } else {
+    payloadBase.imageUrl = '';
+  }
+
+  try {
+    const batch = writeBatch(db);
+    stampGate(batch, adminHash);
+    if (isExisting) {
+      batch.update(ref, payloadBase);
+    } else {
+      batch.set(ref, { ...payloadBase, createdAt: serverTimestamp() });
+    }
+    await batch.commit();
+    return id;
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      isExisting ? OperationType.UPDATE : OperationType.CREATE,
+      `sections/${id}`,
+    );
+  }
+}
+
+export async function removeSection(adminHash: string, sectionId: string): Promise<void> {
+  const id = sanitizeId(sectionId);
+  try {
+    const batch = writeBatch(db);
+    stampGate(batch, adminHash);
+    batch.delete(doc(db, 'sections', id));
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `sections/${id}`);
   }
 }
 

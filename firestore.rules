@@ -117,7 +117,7 @@ service cloud.firestore {
 
     function isValidBlogPost(data) {
       return data.keys().hasAll(['slug', 'title', 'excerpt', 'category', 'author', 'coverImage', 'readTimeMinutes', 'publishedAt', 'published', 'blocks', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['slug', 'title', 'excerpt', 'category', 'author', 'coverImage', 'readTimeMinutes', 'publishedAt', 'published', 'featured', 'seoTitle', 'seoDescription', 'ctaLabel', 'ctaLink', 'blocks', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'title', 'excerpt', 'category', 'author', 'coverImage', 'readTimeMinutes', 'publishedAt', 'published', 'featured', 'seoTitle', 'seoDescription', 'ctaLabel', 'ctaLink', 'postKind', 'eventDate', 'eventLocation', 'eventHighlights', 'gallery', 'blocks', 'createdAt', 'updatedAt'])
         && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
         && data.excerpt is string && data.excerpt.size() >= 5 && data.excerpt.size() <= 400
@@ -132,8 +132,32 @@ service cloud.firestore {
         && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 240))
         && (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60))
         && (!('ctaLink' in data) || (data.ctaLink is string && data.ctaLink.size() <= 120))
+        && (!('postKind' in data) || (data.postKind is string && data.postKind in ['article', 'event']))
+        && (!('eventDate' in data) || (data.eventDate is string && data.eventDate.size() <= 60))
+        && (!('eventLocation' in data) || (data.eventLocation is string && data.eventLocation.size() <= 120))
+        && (!('eventHighlights' in data) || (data.eventHighlights is string && data.eventHighlights.size() <= 400))
+        && (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 10 && (data.gallery.size() == 0 || data.gallery[0] is map)))
         && data.blocks is list && data.blocks.size() <= 40
         && (data.blocks.size() == 0 || data.blocks[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSection(data) {
+      return data.keys().hasAll(['targetPage', 'layout', 'theme', 'heading', 'body', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['targetPage', 'layout', 'theme', 'eyebrow', 'heading', 'body', 'imageUrl', 'ctaLabel', 'ctaLink', 'categoryFilter', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.targetPage is string && data.targetPage in ['home', 'order', 'treats', 'gallery', 'builder', 'flavors', 'delivery', 'blog']
+        && data.layout is string && data.layout in ['highlight', 'cards', 'banner', 'split']
+        && data.theme is string && data.theme in ['white', 'orchid', 'blush', 'royal']
+        && (!('eyebrow' in data) || (data.eyebrow is string && data.eyebrow.size() <= 60))
+        && data.heading is string && data.heading.size() >= 2 && data.heading.size() <= 120
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 600
+        && (!('imageUrl' in data) || data.imageUrl == '' || isValidImageSrc(data.imageUrl))
+        && (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 50))
+        && (!('ctaLink' in data) || (data.ctaLink is string && data.ctaLink.size() <= 120))
+        && (!('categoryFilter' in data) || (data.categoryFilter is string && data.categoryFilter.size() <= 50))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.published is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -168,7 +192,12 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'businessName', 'shortName', 'tagline', 'description', 'heroHeadline', 'heroSubheadline',
           'canonicalUrl', 'whatsappNumber', 'telephone', 'publicContactEmail', 'instagramUrl',
-          'serviceArea', 'deliveryCutoffHour', 'christmasMode', 'updatedAt'
+          'socialLinks', 'shopAddress', 'shopMapQuery',
+          'serviceArea', 'deliveryCutoffHour', 'christmasMode',
+          'promoTickerEnabled', 'promoTickerText', 'promoTickerLinkLabel', 'promoTickerLinkUrl',
+          'eventPopupEnabled', 'eventPopupEyebrow', 'eventPopupTitle', 'eventPopupBody',
+          'eventPopupImage', 'eventPopupCtaLabel', 'eventPopupCtaLink',
+          'updatedAt'
         ])
         && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 80
         && data.shortName is string && data.shortName.size() >= 2 && data.shortName.size() <= 24
@@ -179,11 +208,25 @@ service cloud.firestore {
         && data.canonicalUrl is string && data.canonicalUrl.size() >= 8 && data.canonicalUrl.size() <= 200 && data.canonicalUrl.matches('^https://.+')
         && data.whatsappNumber is string && data.whatsappNumber.size() <= 20 && data.whatsappNumber.matches('^[0-9]{7,15}$')
         && data.telephone is string && data.telephone.size() >= 5 && data.telephone.size() <= 24
-        && data.publicContactEmail is string && data.publicContactEmail.size() >= 5 && data.publicContactEmail.size() <= 120
+        && data.publicContactEmail is string && data.publicContactEmail.size() <= 120
         && data.instagramUrl is string && data.instagramUrl.size() >= 8 && data.instagramUrl.size() <= 200 && data.instagramUrl.matches('^https://.+')
+        && (!('socialLinks' in data) || (data.socialLinks is list && data.socialLinks.size() <= 10 && (data.socialLinks.size() == 0 || data.socialLinks[0] is map)))
+        && (!('shopAddress' in data) || (data.shopAddress is string && data.shopAddress.size() <= 240))
+        && (!('shopMapQuery' in data) || (data.shopMapQuery is string && data.shopMapQuery.size() <= 240))
         && data.serviceArea is string && data.serviceArea.size() >= 2 && data.serviceArea.size() <= 160
         && data.deliveryCutoffHour is int && data.deliveryCutoffHour >= 0 && data.deliveryCutoffHour <= 23
         && (!('christmasMode' in data) || data.christmasMode is bool)
+        && (!('promoTickerEnabled' in data) || data.promoTickerEnabled is bool)
+        && (!('promoTickerText' in data) || (data.promoTickerText is string && data.promoTickerText.size() <= 220))
+        && (!('promoTickerLinkLabel' in data) || (data.promoTickerLinkLabel is string && data.promoTickerLinkLabel.size() <= 40))
+        && (!('promoTickerLinkUrl' in data) || (data.promoTickerLinkUrl is string && data.promoTickerLinkUrl.size() <= 160))
+        && (!('eventPopupEnabled' in data) || data.eventPopupEnabled is bool)
+        && (!('eventPopupEyebrow' in data) || (data.eventPopupEyebrow is string && data.eventPopupEyebrow.size() <= 40))
+        && (!('eventPopupTitle' in data) || (data.eventPopupTitle is string && data.eventPopupTitle.size() <= 100))
+        && (!('eventPopupBody' in data) || (data.eventPopupBody is string && data.eventPopupBody.size() <= 400))
+        && (!('eventPopupImage' in data) || data.eventPopupImage == '' || isValidImageSrc(data.eventPopupImage))
+        && (!('eventPopupCtaLabel' in data) || (data.eventPopupCtaLabel is string && data.eventPopupCtaLabel.size() <= 40))
+        && (!('eventPopupCtaLink' in data) || (data.eventPopupCtaLink is string && data.eventPopupCtaLink.size() <= 160))
         && data.updatedAt is timestamp;
     }
 
@@ -295,9 +338,24 @@ service cloud.firestore {
       allow update: if isValidId(blogId) && isValidBlogPost(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'title', 'excerpt', 'category', 'author', 'coverImage', 'readTimeMinutes', 'publishedAt', 'published', 'featured', 'seoTitle', 'seoDescription', 'ctaLabel', 'ctaLink', 'blocks', 'updatedAt'])
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'title', 'excerpt', 'category', 'author', 'coverImage', 'readTimeMinutes', 'publishedAt', 'published', 'featured', 'seoTitle', 'seoDescription', 'ctaLabel', 'ctaLink', 'postKind', 'eventDate', 'eventLocation', 'eventHighlights', 'gallery', 'blocks', 'updatedAt'])
         && isAuthorizedAdminWrite();
       allow delete: if isValidId(blogId) && isAuthorizedAdminWrite();
+    }
+
+    match /sections/{sectionId} {
+      allow get: if isValidId(sectionId);
+      allow list: if true;
+      allow create: if isValidId(sectionId) && isValidSection(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAuthorizedAdminWrite();
+      allow update: if isValidId(sectionId) && isValidSection(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['targetPage', 'layout', 'theme', 'eyebrow', 'heading', 'body', 'imageUrl', 'ctaLabel', 'ctaLink', 'categoryFilter', 'sortOrder', 'published', 'updatedAt'])
+        && isAuthorizedAdminWrite();
+      allow delete: if isValidId(sectionId) && isAuthorizedAdminWrite();
     }
 
     match /faqs/{faqId} {
@@ -341,7 +399,12 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'businessName', 'shortName', 'tagline', 'description', 'heroHeadline', 'heroSubheadline',
           'canonicalUrl', 'whatsappNumber', 'telephone', 'publicContactEmail', 'instagramUrl',
-          'serviceArea', 'deliveryCutoffHour', 'christmasMode', 'updatedAt'
+          'socialLinks', 'shopAddress', 'shopMapQuery',
+          'serviceArea', 'deliveryCutoffHour', 'christmasMode',
+          'promoTickerEnabled', 'promoTickerText', 'promoTickerLinkLabel', 'promoTickerLinkUrl',
+          'eventPopupEnabled', 'eventPopupEyebrow', 'eventPopupTitle', 'eventPopupBody',
+          'eventPopupImage', 'eventPopupCtaLabel', 'eventPopupCtaLink',
+          'updatedAt'
         ])
         && isAuthorizedAdminWrite();
       allow delete: if isValidId(configId) && isAuthorizedAdminWrite();

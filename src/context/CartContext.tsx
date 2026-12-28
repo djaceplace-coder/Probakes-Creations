@@ -1,4 +1,6 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+const CART_STORAGE_KEY = 'probakes_order_bag_v1';
 
 export interface BasketItem {
   id: string;
@@ -24,9 +26,38 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function loadStoredItems(): BasketItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (i): i is BasketItem =>
+        i &&
+        typeof i.id === 'string' &&
+        typeof i.name === 'string' &&
+        typeof i.unitPriceNgn === 'number' &&
+        typeof i.quantity === 'number' &&
+        i.quantity > 0,
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<BasketItem[]>([]);
+  const [items, setItems] = useState<BasketItem[]>(() => loadStoredItems());
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [items]);
 
   const addItem = (item: Omit<BasketItem, 'quantity'>, qty = 1) => {
     setItems((prev) => {

@@ -180,8 +180,7 @@ const llmsTxt = `# ${site.businessName}
 
 ## Quick Facts
 - **Website:** ${baseUrl}
-- **WhatsApp Orders:** https://wa.me/${site.whatsappNumber} (${site.telephone})
-- **Email:** ${site.publicContactEmail}
+- **WhatsApp Orders:** https://wa.me/${site.whatsappNumber} (${site.telephone})${site.publicContactEmail ? `\n- **Email:** ${site.publicContactEmail}` : ''}${site.shopAddress ? `\n- **Address:** ${site.shopAddress}` : ''}
 - **Service Area:** ${site.serviceArea}
 - **Same-Day Cutoff:** Order before ${site.deliveryCutoffHour}:00 (12:00 PM) for same-day Lagos delivery
 - **Currency:** ${site.currency} (Nigerian Naira)
@@ -209,8 +208,7 @@ ${site.description}
 ## Contact & Ordering
 - **Order Online & WhatsApp Basket:** ${baseUrl}/order
 - **WhatsApp Direct:** https://wa.me/${site.whatsappNumber}
-- **Phone:** ${site.telephone}
-- **Email:** ${site.publicContactEmail}
+- **Phone:** ${site.telephone}${site.publicContactEmail ? `\n- **Email:** ${site.publicContactEmail}` : ''}${site.shopAddress ? `\n- **Address:** ${site.shopAddress}` : ''}
 - **Instagram:** ${site.instagramUrl}
 - **Service Area:** ${site.serviceArea}
 - **Opening Hours:** ${site.openingHours}
@@ -315,13 +313,19 @@ const ldJsonGraph = {
       image: safePublicImageUrl(site.heroImage),
       url: baseUrl,
       telephone: site.telephone,
-      email: site.publicContactEmail,
+      ...(site.publicContactEmail ? { email: site.publicContactEmail } : {}),
       priceRange: site.priceRange,
       areaServed: site.serviceArea,
       servesCuisine: 'Custom Cakes, Wedding Cakes, Donuts, Meat Pies, Small Chops, Pastries',
-      sameAs: [site.instagramUrl],
+      sameAs: [
+        site.instagramUrl,
+        ...(Array.isArray(site.socialLinks)
+          ? site.socialLinks.map((s) => s.url).filter((u) => typeof u === 'string' && u.startsWith('https://'))
+          : []),
+      ],
       address: {
         '@type': 'PostalAddress',
+        ...(site.shopAddress ? { streetAddress: site.shopAddress } : {}),
         addressLocality: site.city,
         addressCountry: site.country,
       },
@@ -421,7 +425,7 @@ const semanticSnapshot = `<!-- SEO_SNAPSHOT_START -->
             <p>${cakes.length} handcrafted designs across ${escapeHtml(cakeCategories.join(', '))} cakes (1 to 4 tiers).</p>
           </section>
           <footer>
-            <p>WhatsApp Orders: <a href="https://wa.me/${escapeHtml(site.whatsappNumber)}">${escapeHtml(site.telephone)}</a> | Email: <a href="mailto:${escapeHtml(site.publicContactEmail)}">${escapeHtml(site.publicContactEmail)}</a></p>
+            <p>WhatsApp Orders: <a href="https://wa.me/${escapeHtml(site.whatsappNumber)}">${escapeHtml(site.telephone)}</a>${site.shopAddress ? ` | Address: ${escapeHtml(site.shopAddress)}` : ''}${site.publicContactEmail ? ` | Email: ${escapeHtml(site.publicContactEmail)}` : ''}</p>
           </footer>
         </main>
       </div>

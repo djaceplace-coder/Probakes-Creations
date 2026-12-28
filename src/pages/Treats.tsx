@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MessageCircle, ShoppingBag } from 'lucide-react';
 import SafeImage from '../components/SafeImage';
+import CustomSectionsRenderer from '../components/CustomSectionsRenderer';
 import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
 import { buildWhatsAppUrl, formatNaira, logGuestOrderInquiry } from '../lib/catalogService';
@@ -134,6 +135,7 @@ export default function Treats() {
           })}
         </div>
       </section>
+      <CustomSectionsRenderer page="treats" />
     </div>
   );
 }

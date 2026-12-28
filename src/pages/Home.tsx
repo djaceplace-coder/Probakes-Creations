@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, ExternalLink, MapPin, MessageCircle, ShoppingBag, Star } from 'lucide-react';
 import Hero from '../components/Hero';
 import SafeImage from '../components/SafeImage';
+import CustomSectionsRenderer from '../components/CustomSectionsRenderer';
 import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
 import { BRAND_ASSETS } from '../data/cakes';
@@ -291,12 +292,13 @@ export default function Home() {
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-royal">
                   Find Our Lagos Bakehouse
                 </p>
-                <h3 className="font-display text-2xl font-bold text-royal-deep">
-                  Command Secondary School Road, Lagos · Open 24 Hours
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-royal-deep leading-snug">
+                  {siteConfig.shopAddress?.trim() ||
+                    '247 Ipaja Road, Lagos (by Opeki bus stop, by IKEDC/PHCN Ipaja - Alimosho, Lagos State, Nigeria)'}
                 </h3>
                 <p className="text-sm text-ink-muted">
-                  See how far you are from our shop, calculate your driving route, and preview your
-                  delivery zone live on Google Maps.
+                  Open 24 hours · See how far you are from our shop, calculate your driving route,
+                  and preview your delivery zone live on Google Maps.
                 </p>
               </div>
             </div>
@@ -309,7 +311,11 @@ export default function Home() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Probakes+Creations+Cakes+Command+Secondary+School+Road+Lagos"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  siteConfig.shopMapQuery?.trim() ||
+                    siteConfig.shopAddress?.trim() ||
+                    '247 Ipaja Road, Ipaja, Alimosho, Lagos, Nigeria',
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-plum-border text-royal-deep font-semibold text-sm hover:bg-blush-pop transition-colors"
@@ -349,6 +355,7 @@ export default function Home() {
           </div>
         </section>
       )}
+      <CustomSectionsRenderer page="home" />
     </div>
   );
 }

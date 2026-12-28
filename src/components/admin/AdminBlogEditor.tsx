@@ -1,21 +1,26 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  Calendar,
+  Camera,
   Eye,
   Heading2,
   Image as ImageIcon,
   List,
+  MapPin,
   Plus,
   Quote,
   Save,
   Trash2,
   Type,
+  Upload,
   X,
 } from 'lucide-react';
 import ImageField from './ImageField';
-import type { BlogBlock, BlogPost, CategoryItem } from '../../data/cakes';
+import type { BlogBlock, BlogGalleryImage, BlogPost, CategoryItem } from '../../data/cakes';
 import { slugify, upsertBlogPost } from '../../lib/catalogService';
+import { compressGalleryImageToDataUrl } from '../../lib/imageUpload';
 
 interface AdminBlogEditorProps {
   adminHash: string;
@@ -25,6 +30,8 @@ interface AdminBlogEditorProps {
   onCancel: () => void;
 }
 
+const MAX_EVENT_PHOTOS = 10;
+
 function createBlock(type: BlogBlock['type']): BlogBlock {
   const id = `b-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   if (type === 'list') return { id, type, items: ['First point'] };
@@ -32,9 +39,10 @@ function createBlock(type: BlogBlock['type']): BlogBlock {
   return { id, type, text: '' };
 }
 
-function estimateReadingMinutes(excerpt: string, blocks: BlogBlock[]): number {
+function estimateReadingMinutes(excerpt: string, highlights: string, blocks: BlogBlock[]): number {
   const words = [
     excerpt,
+    highlights,
     ...blocks.map((b) =>
       b.type === 'list' ? (b.items || []).join(' ') : `${b.text || ''} ${b.caption || ''}`,
     ),
@@ -54,6 +62,11 @@ export default function AdminBlogEditor({
   onCancel,
 }: AdminBlogEditorProps) {
   const isEditing = Boolean(initialPost);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [postKind, setPostKind] = useState<'article' | 'event'>(
+    initialPost?.postKind === 'event' ? 'event' : 'article',
+  );
   const [title, setTitle] = useState(initialPost?.title || '');
   const [slug, setSlug] = useState(initialPost?.slug || '');
   const [excerpt, setExcerpt] = useState(initialPost?.excerpt || '');
@@ -65,6 +78,14 @@ export default function AdminBlogEditor({
   const [publishedAt, setPublishedAt] = useState(
     initialPost?.publishedAt || new Date().toISOString().split('T')[0],
   );
+  const [eventDate, setEventDate] = useState(initialPost?.eventDate || '');
+  const [eventLocation, setEventLocation] = useState(initialPost?.eventLocation || '');
+  const [eventHighlights, setEventHighlights] = useState(initialPost?.eventHighlights || '');
+  const [gallery, setGallery] = useState<BlogGalleryImage[]>(
+    Array.isArray(initialPost?.gallery) ? initialPost.gallery.slice(0, MAX_EVENT_PHOTOS) : [],
+  );
+  const [galleryBusy, setGalleryBusy] = useState(false);
+
   const [published, setPublished] = useState(initialPost?.published ?? true);
   const [featured, setFeatured] = useState(Boolean(initialPost?.featured));
   const [seoTitle, setSeoTitle] = useState(initialPost?.seoTitle || '');
@@ -77,11 +98,66 @@ export default function AdminBlogEditor({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const computedReadTime = estimateReadingMinutes(excerpt, blocks);
+  const computedReadTime = estimateReadingMinutes(excerpt, eventHighlights, blocks);
 
   const handleTitleChange = (next: string) => {
     setTitle(next);
     if (!isEditing) setSlug(slugify(next));
+  };
+
+  const handleKindSwitch = (kind: 'article' | 'event') => {
+    setPostKind(kind);
+    if (kind === 'event' && (!category || category === 'Cake Guides')) {
+      setCategory('Events');
+    }
+  };
+
+  const handleUploadGalleryFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (fileList.length === 0) return;
+
+    const remaining = MAX_EVENT_PHOTOS - gallery.length;
+    if (remaining <= 0) {
+      setError(`Maximum of ${MAX_EVENT_PHOTOS} event photos reached.`);
+      return;
+    }
+
+    const toProcess = fileList.slice(0, remaining);
+    setGalleryBusy(true);
+    setError('');
+    try {
+      const added: BlogGalleryImage[] = [];
+      for (const file of toProcess) {
+        const compressed = await compressGalleryImageToDataUrl(file);
+        added.push({
+          id: `ph-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          url: compressed,
+          caption: '',
+        });
+      }
+      setGallery((prev) => [...prev, ...added].slice(0, MAX_EVENT_PHOTOS));
+      if (!coverImage && added[0]?.url) {
+        setCoverImage(added[0].url);
+      }
+      if (fileList.length > remaining) {
+        setError(`Added ${added.length} photos (limit is ${MAX_EVENT_PHOTOS} photos per event).`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not upload one of the event photos.');
+    } finally {
+      setGalleryBusy(false);
+    }
+  };
+
+  const moveGalleryItem = (index: number, dir: -1 | 1) => {
+    const target = index + dir;
+    if (target < 0 || target >= gallery.length) return;
+    const copy = [...gallery];
+    const tmp = copy[index];
+    copy[index] = copy[target];
+    copy[target] = tmp;
+    setGallery(copy);
   };
 
   const moveBlock = (index: number, dir: -1 | 1) => {
@@ -106,7 +182,7 @@ export default function AdminBlogEditor({
     e.preventDefault();
     setError('');
     if (title.trim().length < 3) {
-      setError('Please enter a post title (at least 3 characters).');
+      setError('Please enter a title (at least 3 characters).');
       return;
     }
     if (!coverImage.trim()) {
@@ -133,31 +209,45 @@ export default function AdminBlogEditor({
           seoDescription: seoDescription.trim() || excerpt.trim(),
           ctaLabel: ctaLabel.trim() || 'Order Now',
           ctaLink: ctaLink.trim() || '/order',
+          postKind,
+          eventDate: eventDate.trim(),
+          eventLocation: eventLocation.trim(),
+          eventHighlights: eventHighlights.trim(),
+          gallery: gallery.slice(0, MAX_EVENT_PHOTOS),
           blocks,
         },
         isEditing,
       );
       await onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save blog post.');
+      setError(err instanceof Error ? err.message : 'Failed to save post.');
     } finally {
       setSaving(false);
     }
   };
 
   const categoryNames = Array.from(
-    new Set([...blogCategories.map((c) => c.name), category]),
+    new Set(['Events', ...blogCategories.map((c) => c.name), category]),
   );
 
   return (
-    <form onSubmit={(e) => void handleSave(e)} className="space-y-6 rounded-2xl border border-plum-border bg-white p-6">
+    <form
+      onSubmit={(e) => void handleSave(e)}
+      className="space-y-6 rounded-2xl border border-plum-border bg-white p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-plum-border">
         <div>
           <h3 className="font-display text-2xl font-bold text-royal-deep">
-            {isEditing ? 'Edit Blog Article' : 'New Blog Article'}
+            {isEditing
+              ? postKind === 'event'
+                ? 'Edit Event Story'
+                : 'Edit Blog Article'
+              : postKind === 'event'
+                ? 'New Event Story (Up to 10 Photos)'
+                : 'New Blog Article'}
           </h3>
           <p className="text-xs text-ink-muted mt-0.5">
-            Estimated reading time: {computedReadTime} min · Supports inline photo uploads
+            Estimated reading time: {computedReadTime} min · Supports rich writeups &amp; up to 10 event photos
           </p>
         </div>
         <button
@@ -170,6 +260,39 @@ export default function AdminBlogEditor({
         </button>
       </div>
 
+      {/* Post Type Switcher: Article vs Event Showcase */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => handleKindSwitch('article')}
+          className={`p-3.5 rounded-xl border text-left transition-colors ${
+            postKind === 'article'
+              ? 'bg-blush-pop/70 border-royal text-royal-deep'
+              : 'bg-white border-plum-border text-ink-muted hover:border-royal/40'
+          }`}
+        >
+          <p className="text-sm font-bold">Blog Article / Guide</p>
+          <p className="text-xs opacity-80 mt-0.5">Tips, sizing charts, recipes &amp; stories</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleKindSwitch('event')}
+          className={`p-3.5 rounded-xl border text-left transition-colors ${
+            postKind === 'event'
+              ? 'bg-royal-deep border-royal-deep text-white'
+              : 'bg-white border-plum-border text-ink-muted hover:border-royal/40'
+          }`}
+        >
+          <p className="text-sm font-bold inline-flex items-center gap-1.5">
+            <Camera className="w-4 h-4" />
+            Event Story (Up to 10 Photos)
+          </p>
+          <p className={`text-xs mt-0.5 ${postKind === 'event' ? 'text-white/80' : 'opacity-80'}`}>
+            Weddings, birthdays &amp; corporate setups with full photo gallery
+          </p>
+        </button>
+      </div>
+
       {error && (
         <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 font-medium">
           {error}
@@ -178,14 +301,20 @@ export default function AdminBlogEditor({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="md:col-span-2">
-          <label className="block text-xs font-semibold text-royal-deep mb-1">Article Title</label>
+          <label className="block text-xs font-semibold text-royal-deep mb-1">
+            {postKind === 'event' ? 'Event Title' : 'Article Title'}
+          </label>
           <input
             type="text"
             required
             maxLength={160}
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
-            placeholder="e.g. Top 5 Birthday Cake Trends in Lagos This Year"
+            placeholder={
+              postKind === 'event'
+                ? "e.g. Tunde & Amaka's 3-Tier Royal Wedding in Victoria Island"
+                : 'e.g. Top 5 Birthday Cake Trends in Lagos This Year'
+            }
             className="w-full px-3.5 py-2.5 rounded-xl border border-plum-border text-sm focus:outline-none focus:border-royal"
           />
         </div>
@@ -229,31 +358,180 @@ export default function AdminBlogEditor({
         </div>
 
         <div className="md:col-span-2">
-          <label className="block text-xs font-semibold text-royal-deep mb-1">Short Excerpt</label>
+          <label className="block text-xs font-semibold text-royal-deep mb-1">Short Summary</label>
           <textarea
             rows={2}
             required
             maxLength={400}
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
-            placeholder="One or two inviting sentences shown in blog cards and search snippets."
+            placeholder="One or two inviting sentences shown in cards and Google search snippets."
             className="w-full px-3.5 py-2.5 rounded-xl border border-plum-border text-sm focus:outline-none focus:border-royal"
           />
         </div>
 
+        {/* Event Details Panel (shown when Event Story is selected) */}
+        {postKind === 'event' && (
+          <div className="md:col-span-2 rounded-2xl bg-orchid/60 border border-plum-border p-5 space-y-4">
+            <h4 className="font-display text-lg font-bold text-royal-deep flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-royal" />
+              Event Details &amp; Highlights
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-royal-deep mb-1">
+                  Event Date
+                </label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                  placeholder="e.g. Saturday, Dec 14, 2026"
+                  className="w-full px-3.5 py-2 rounded-xl border border-plum-border bg-white text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-royal-deep mb-1 inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-royal" />
+                  Event Venue / Area
+                </label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  value={eventLocation}
+                  onChange={(e) => setEventLocation(e.target.value)}
+                  placeholder="e.g. Landmark Centre, Victoria Island"
+                  className="w-full px-3.5 py-2 rounded-xl border border-plum-border bg-white text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-royal-deep mb-1">
+                  Key Highlights (cake tiers, guest count, flavors, treat boxes)
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={400}
+                  value={eventHighlights}
+                  onChange={(e) => setEventHighlights(e.target.value)}
+                  placeholder="e.g. 3-tier red velvet & chocolate cake serving 150 guests, 200 cupcake favors, chilled dessert display."
+                  className="w-full px-3.5 py-2 rounded-xl border border-plum-border bg-white text-sm"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="md:col-span-2">
           <ImageField
-            label="Cover Image (Upload or HTTPS URL)"
+            label="Cover Photo (Upload or HTTPS URL)"
             value={coverImage}
             onChange={setCoverImage}
           />
         </div>
       </div>
 
+      {/* Multi-Photo Event Gallery Uploader (up to 10 compressed photos) */}
+      <div className="space-y-3 pt-4 border-t border-plum-border">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 className="font-display text-lg font-bold text-royal-deep flex items-center gap-2">
+              <Camera className="w-4 h-4 text-royal" />
+              Event Photo Gallery ({gallery.length}/{MAX_EVENT_PHOTOS})
+            </h4>
+            <p className="text-xs text-ink-muted">
+              Select up to 10 photos at once. Each photo is automatically resized so the whole gallery saves cleanly.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={galleryBusy || gallery.length >= MAX_EVENT_PHOTOS}
+            onClick={() => galleryInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-royal text-white text-xs font-semibold hover:bg-royal-dark disabled:opacity-50"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            {galleryBusy ? 'Optimizing...' : `Upload Photos (${MAX_EVENT_PHOTOS - gallery.length} left)`}
+          </button>
+          <input
+            ref={galleryInputRef}
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => void handleUploadGalleryFiles(e)}
+            className="hidden"
+          />
+        </div>
+
+        {gallery.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {gallery.map((item, idx) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-plum-border bg-orchid/30 p-2.5 space-y-2"
+              >
+                <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-white">
+                  <img
+                    src={item.url}
+                    alt={item.caption || `Event photo ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-royal-deep/80 text-white text-[10px] font-bold">
+                    #{idx + 1}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  maxLength={160}
+                  value={item.caption || ''}
+                  onChange={(e) =>
+                    setGallery((prev) =>
+                      prev.map((g, gIdx) => (gIdx === idx ? { ...g, caption: e.target.value } : g)),
+                    )
+                  }
+                  placeholder="Optional caption"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-plum-border bg-white text-xs"
+                />
+                <div className="flex items-center justify-between">
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveGalleryItem(idx, -1)}
+                      className="p-1 text-ink-muted hover:text-royal disabled:opacity-30"
+                      aria-label="Move photo up"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === gallery.length - 1}
+                      onClick={() => moveGalleryItem(idx, 1)}
+                      className="p-1 text-ink-muted hover:text-royal disabled:opacity-30"
+                      aria-label="Move photo down"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setGallery((prev) => prev.filter((_, gIdx) => gIdx !== idx))}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline"
+                  >
+                    <Trash2 className="w-3 h-3" /> Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Rich Content Blocks Studio */}
       <div className="space-y-3 pt-4 border-t border-plum-border">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="font-display text-lg font-bold text-royal-deep">Article Content Blocks</h4>
+          <h4 className="font-display text-lg font-bold text-royal-deep">
+            {postKind === 'event' ? 'Event Writeup & Story Blocks' : 'Article Content Blocks'}
+          </h4>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -261,7 +539,7 @@ export default function AdminBlogEditor({
                 { type: 'heading', label: 'Heading', icon: Heading2 },
                 { type: 'quote', label: 'Quote', icon: Quote },
                 { type: 'list', label: 'Bullets', icon: List },
-                { type: 'image', label: 'Photo', icon: ImageIcon },
+                { type: 'image', label: 'Inline Photo', icon: ImageIcon },
               ] as const
             ).map(({ type, label, icon: Icon }) => (
               <button
@@ -443,12 +721,12 @@ export default function AdminBlogEditor({
             maxLength={240}
             value={seoDescription}
             onChange={(e) => setSeoDescription(e.target.value)}
-            placeholder={excerpt || 'Shown below your article title in Google search.'}
+            placeholder={excerpt || 'Shown below your title in Google search.'}
             className="w-full px-3.5 py-2.5 rounded-xl border border-plum-border text-sm focus:outline-none focus:border-royal"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-royal-deep mb-1">Article CTA Button</label>
+          <label className="block text-xs font-semibold text-royal-deep mb-1">CTA Button Text</label>
           <input
             type="text"
             maxLength={60}
@@ -509,11 +787,11 @@ export default function AdminBlogEditor({
           )}
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || galleryBusy}
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-royal text-white font-semibold text-sm hover:bg-royal-dark disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
-            {saving ? 'Saving...' : 'Save Article'}
+            {saving ? 'Saving...' : postKind === 'event' ? 'Save Event Story' : 'Save Article'}
           </button>
         </div>
       </div>
