@@ -379,7 +379,7 @@ const ldJsonGraph = {
 };
 
 const semanticSnapshot = `<!-- SEO_SNAPSHOT_START -->
-      <div style="font-family: 'Plus Jakarta Sans', sans-serif; color: #2A0C3B; background: #FFFFFF; max-width: 960px; margin: 0 auto; padding: 32px 24px;">
+      <div class="pb-seo-snapshot" style="font-family: 'Plus Jakarta Sans', sans-serif; color: #2A0C3B; background: #FFFFFF; max-width: 960px; margin: 0 auto; padding: 32px 24px;">
         <header>
           <h1>${escapeHtml(site.businessName)} — ${escapeHtml(site.tagline)}</h1>
           <p>${escapeHtml(site.description)}</p>

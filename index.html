@@ -332,11 +332,145 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500..800;1,400..700&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+    <style>
+      #pb-boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #FFFFFF;
+        transition: opacity 380ms ease-out;
+        overflow: hidden;
+      }
+      #pb-boot-loader.pb-exit {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #pb-boot-loader .pb-boot-wash {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(248, 240, 255, 0.96) 0%, rgba(255, 240, 252, 0.45) 38%, #FFFFFF 72%);
+      }
+      #pb-boot-loader .pb-boot-stage {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      #pb-boot-loader .pb-boot-ring {
+        position: absolute;
+        width: 224px;
+        height: 224px;
+        border-radius: 9999px;
+        border: 2px solid rgba(138, 0, 194, 0.25);
+        pointer-events: none;
+        animation: pb-boot-ring-expand 1.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        will-change: transform, opacity;
+      }
+      #pb-boot-loader .pb-boot-ring-2 {
+        border-width: 1px;
+        border-color: rgba(255, 85, 240, 0.32);
+        animation-delay: 0.48s;
+      }
+      #pb-boot-loader .pb-boot-logo-wrap {
+        position: relative;
+        width: min(72vw, 288px);
+        user-select: none;
+        animation: pb-boot-wordmark-pulse 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        will-change: transform, opacity;
+      }
+      #pb-boot-loader .pb-boot-logo-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+      #pb-boot-loader .pb-boot-shimmer-mask {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        -webkit-mask-image: url('/assets/aistudio/probakes_wordmark_transparent.png');
+        mask-image: url('/assets/aistudio/probakes_wordmark_transparent.png');
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+      }
+      #pb-boot-loader .pb-boot-shimmer-beam {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -50%;
+        width: 200%;
+        background: linear-gradient(
+          110deg,
+          rgba(138, 0, 194, 0) 28%,
+          rgba(255, 85, 240, 0.58) 44%,
+          rgba(255, 255, 255, 0.88) 50%,
+          rgba(138, 0, 194, 0.52) 56%,
+          rgba(138, 0, 194, 0) 72%
+        );
+        animation: pb-boot-shimmer-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        will-change: transform;
+      }
+      @keyframes pb-boot-wordmark-pulse {
+        0% { transform: scale(0.84); opacity: 0.94; }
+        55% { transform: scale(1.06); opacity: 1; }
+        100% { transform: scale(1.13); opacity: 1; }
+      }
+      @keyframes pb-boot-ring-expand {
+        0% { transform: scale(0.75); opacity: 0.55; }
+        100% { transform: scale(1.48); opacity: 0; }
+      }
+      @keyframes pb-boot-shimmer-sweep {
+        0% { transform: translate3d(-55%, 0, 0); }
+        100% { transform: translate3d(55%, 0, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #pb-boot-loader .pb-boot-logo-wrap,
+        #pb-boot-loader .pb-boot-ring,
+        #pb-boot-loader .pb-boot-shimmer-beam {
+          animation: none !important;
+        }
+      }
+      .pb-seo-snapshot {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
   </head>
   <body class="bg-white text-[#2A0C3B] antialiased selection:bg-[#FFF0FC] selection:text-[#8A00C2]">
+    <div id="pb-boot-loader" role="status" aria-live="polite" aria-label="Loading Probakes Creations">
+      <div class="pb-boot-wash" aria-hidden="true"></div>
+      <div class="pb-boot-stage">
+        <div class="pb-boot-ring" aria-hidden="true"></div>
+        <div class="pb-boot-ring pb-boot-ring-2" aria-hidden="true"></div>
+        <div class="pb-boot-logo-wrap">
+          <img
+            src="/assets/aistudio/probakes_wordmark_transparent.png"
+            alt="Probakes Creations"
+            decoding="sync"
+            fetchpriority="high"
+          />
+          <div class="pb-boot-shimmer-mask" aria-hidden="true">
+            <div class="pb-boot-shimmer-beam"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div id="root">
       <!-- SEO_SNAPSHOT_START -->
-      <div style="font-family: 'Plus Jakarta Sans', sans-serif; color: #2A0C3B; background: #FFFFFF; max-width: 960px; margin: 0 auto; padding: 32px 24px;">
+      <div class="pb-seo-snapshot" style="font-family: 'Plus Jakarta Sans', sans-serif; color: #2A0C3B; background: #FFFFFF; max-width: 960px; margin: 0 auto; padding: 32px 24px;">
         <header>
           <h1>Probakes Creations — Vibrant Custom Cakes &amp; Freshly Baked Everyday Treats</h1>
           <p>Probakes Creations bakes show-stopping wedding cakes, birthday cakes, corporate cakes, and fresh everyday treats in Lagos, Nigeria. Build your dream cake online, read our baking journal, and order directly on WhatsApp.</p>
